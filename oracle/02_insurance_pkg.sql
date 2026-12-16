@@ -46,6 +46,35 @@ CREATE OR REPLACE PACKAGE insurance_pkg AS
                              p_after         IN CLOB DEFAULT NULL,
                              p_reason        IN VARCHAR2 DEFAULT NULL) RETURN NUMBER;
 
+    -- One rules run: the rows of rules.engine.evaluate, saved in one round trip.
+    TYPE rule_result_rec IS RECORD (
+        rule_id         rule_result.rule_id%TYPE,
+        title           rule_result.title%TYPE,
+        source_clause   rule_result.source_clause%TYPE,
+        outcome         rule_result.outcome%TYPE,
+        message         rule_result.message%TYPE,
+        input_field_ids rule_result.input_field_ids%TYPE,   -- JSON array text; NULL means []
+        waived          rule_result.waived%TYPE);            -- 0 or 1
+    TYPE rule_result_tab IS TABLE OF rule_result_rec INDEX BY PLS_INTEGER;
+
+    -- Inserts all rows with FORALL under one run_id. Returns the number inserted. Does not commit.
+    FUNCTION save_rule_results(p_submission_id IN NUMBER,
+                               p_run_id        IN VARCHAR2,
+                               p_rules_version IN VARCHAR2,
+                               p_rows          IN rule_result_tab) RETURN PLS_INTEGER;
+
+    -- review._supersede_extracted: extracted (non-human) OK/LOW_CONFIDENCE values of one fact, plus any
+    -- p_extra_ids, become SUPERSEDED and flagged superseded_by_human. Rows are read with BULK COLLECT ... LIMIT
+    -- p_batch_size and updated with FORALL ... SAVE EXCEPTIONS: a row that fails is skipped and counted in
+    -- o_failed, the others are still updated. o_ids lists the rows actually superseded. Does not commit.
+    PROCEDURE supersede_fields(p_submission_id IN  NUMBER,
+                               p_entity_key    IN  VARCHAR2,
+                               p_field_name    IN  VARCHAR2,
+                               p_extra_ids     IN  SYS.ODCINUMBERLIST DEFAULT NULL,
+                               p_batch_size    IN  PLS_INTEGER DEFAULT 1000,
+                               o_ids           OUT SYS.ODCINUMBERLIST,
+                               o_failed        OUT PLS_INTEGER);
+
     -- Returns the id of the new method='human' field row.
     FUNCTION override_field(p_field_id IN NUMBER,
                             p_value    IN VARCHAR2,
@@ -222,6 +251,73 @@ CREATE OR REPLACE PACKAGE BODY insurance_pkg AS
         RETURN v_id;
     END add_audit_event;
 
+    FUNCTION save_rule_results(p_submission_id IN NUMBER,
+                               p_run_id        IN VARCHAR2,
+                               p_rules_version IN VARCHAR2,
+                               p_rows          IN rule_result_tab) RETURN PLS_INTEGER IS
+    BEGIN
+        IF p_rows.COUNT = 0 THEN
+            RETURN 0;
+        END IF;
+        FORALL i IN INDICES OF p_rows
+            INSERT INTO rule_result (submission_id, run_id, rule_id, rules_version, title, source_clause,
+                                     outcome, message, input_field_ids, waived)
+            VALUES (p_submission_id, p_run_id, p_rows(i).rule_id, p_rules_version, p_rows(i).title,
+                    p_rows(i).source_clause, p_rows(i).outcome, p_rows(i).message,
+                    NVL(p_rows(i).input_field_ids, '[]'), NVL(p_rows(i).waived, 0));
+        RETURN SQL%ROWCOUNT;
+    END save_rule_results;
+
+    PROCEDURE supersede_fields(p_submission_id IN  NUMBER,
+                               p_entity_key    IN  VARCHAR2,
+                               p_field_name    IN  VARCHAR2,
+                               p_extra_ids     IN  SYS.ODCINUMBERLIST DEFAULT NULL,
+                               p_batch_size    IN  PLS_INTEGER DEFAULT 1000,
+                               o_ids           OUT SYS.ODCINUMBERLIST,
+                               o_failed        OUT PLS_INTEGER) IS
+        TYPE t_ids IS TABLE OF field.id%TYPE INDEX BY PLS_INTEGER;
+        v_batch     t_ids;
+        v_failed_at DBMS_SQL.NUMBER_TABLE;
+        v_extra     SYS.ODCINUMBERLIST := NVL(p_extra_ids, SYS.ODCINUMBERLIST());
+        c           SYS_REFCURSOR;
+        dml_errors  EXCEPTION;
+        PRAGMA EXCEPTION_INIT(dml_errors, -24381);
+    BEGIN
+        o_ids := SYS.ODCINUMBERLIST();
+        o_failed := 0;
+        OPEN c FOR
+            SELECT id FROM field
+             WHERE submission_id = p_submission_id AND method <> 'human'
+               AND status IN ('OK', 'LOW_CONFIDENCE')
+               AND ((entity_key = p_entity_key AND field_name = p_field_name)
+                    OR id IN (SELECT column_value FROM TABLE(v_extra)))
+             ORDER BY id;
+        LOOP
+            FETCH c BULK COLLECT INTO v_batch LIMIT p_batch_size;
+            EXIT WHEN v_batch.COUNT = 0;
+            v_failed_at.DELETE;
+            BEGIN
+                FORALL i IN 1 .. v_batch.COUNT SAVE EXCEPTIONS
+                    UPDATE field
+                       SET status = 'SUPERSEDED',
+                           validation = JSON_MERGEPATCH(validation, '{"superseded_by_human": true}' RETURNING CLOB)
+                     WHERE id = v_batch(i);
+            EXCEPTION WHEN dml_errors THEN
+                FOR j IN 1 .. SQL%BULK_EXCEPTIONS.COUNT LOOP
+                    v_failed_at(SQL%BULK_EXCEPTIONS(j).ERROR_INDEX) := SQL%BULK_EXCEPTIONS(j).ERROR_CODE;
+                END LOOP;
+                o_failed := o_failed + SQL%BULK_EXCEPTIONS.COUNT;
+            END;
+            FOR i IN 1 .. v_batch.COUNT LOOP
+                IF NOT v_failed_at.EXISTS(i) THEN
+                    o_ids.EXTEND;
+                    o_ids(o_ids.COUNT) := v_batch(i);
+                END IF;
+            END LOOP;
+        END LOOP;
+        CLOSE c;
+    END supersede_fields;
+
     FUNCTION override_field(p_field_id IN NUMBER,
                             p_value    IN VARCHAR2,
                             p_reason   IN VARCHAR2,
@@ -231,7 +327,8 @@ CREATE OR REPLACE PACKAGE BODY insurance_pkg AS
         v_new_id     NUMBER;
         v_new_value  VARCHAR2(4000 CHAR) := TRIM(p_value);
         v_reason     VARCHAR2(4000 CHAR) := TRIM(p_reason);
-        v_ids        DBMS_SQL.NUMBER_TABLE;
+        v_ids        SYS.ODCINUMBERLIST;
+        v_failed     PLS_INTEGER;
         v_ids_json   VARCHAR2(4000 CHAR) := '[';
         v_before     CLOB;
         v_after      CLOB;
@@ -266,14 +363,8 @@ CREATE OR REPLACE PACKAGE BODY insurance_pkg AS
          WHERE submission_id = v_old.submission_id AND entity_key = v_old.entity_key
            AND field_name = v_old.field_name AND method = 'human' AND status = 'OK' AND id <> v_new_id;
 
-        -- review._supersede_extracted: extracted (non-human) values of this fact
-        UPDATE field
-           SET status = 'SUPERSEDED',
-               validation = JSON_MERGEPATCH(validation, '{"superseded_by_human": true}' RETURNING CLOB)
-         WHERE submission_id = v_old.submission_id AND method <> 'human'
-           AND status IN ('OK', 'LOW_CONFIDENCE')
-           AND entity_key = v_old.entity_key AND field_name = v_old.field_name
-        RETURNING id BULK COLLECT INTO v_ids;
+        -- review._supersede_extracted
+        supersede_fields(v_old.submission_id, v_old.entity_key, v_old.field_name, NULL, 1000, v_ids, v_failed);
         FOR i IN 1 .. v_ids.COUNT LOOP
             v_ids_json := v_ids_json || CASE WHEN i > 1 THEN ', ' END || v_ids(i);
         END LOOP;

@@ -35,12 +35,24 @@ PASS  two overrides, two audit events
 PASS  override_field refuses while the submission is PROCESSING (ORA-20022)
 PASS  latest_rule_results returns only the latest run (3 rows of run-new)
 PASS  latest_rule_results is empty before the first run
+PASS  save_rule_results returns the number of rows inserted (3)
+PASS  save_rule_results: 3 rows stored under the run id and rules version
+PASS  save_rule_results: values, NULL ids -> [], NULL waived -> 0, waived 1 kept
+PASS  save_rule_results with no rows returns 0
+PASS  latest_rule_results now returns the bulk-saved run (3 rows of run-bulk)
+PASS  supersede_fields (batches of 7): 20 matching rows + 1 extra id superseded, 0 failed
+PASS  supersede_fields: 21 rows SUPERSEDED and flagged
+PASS  supersede_fields leaves the human row and the other fact alone
+PASS  supersede_fields keeps history: 22 rows for the fact (20 + human + old), none deleted
+PASS  supersede_fields again: nothing left to supersede
+PASS  SAVE EXCEPTIONS: 1 failed row counted, 4 reported superseded (batch size 2)
+PASS  SAVE EXCEPTIONS: the 4 good rows are SUPERSEDED, the rejected row is still OK
 PASS  audit_event UPDATE is rejected (got ORA-20001)
 PASS  audit_event DELETE is rejected (got ORA-20001)
 PASS  audit_event rows are unchanged
 PASS  cleanup removed the test rows
 ----
-41 passed, 0 failed
+53 passed, 0 failed
 
 PL/SQL procedure successfully completed.
 

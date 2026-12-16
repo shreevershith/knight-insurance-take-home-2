@@ -31,6 +31,11 @@ DECLARE
     v_rows  NUMBER;
     v_before_vals VARCHAR2(4000);
     v_dummy NUMBER;
+    v_ids   SYS.ODCINUMBERLIST;
+    v_failed PLS_INTEGER;
+    v_rows_in insurance_pkg.rule_result_tab;
+    v_extra NUMBER;
+    v_keep  NUMBER;
 
     PROCEDURE check_(p_name IN VARCHAR2, p_ok IN BOOLEAN) IS
     BEGIN
@@ -56,6 +61,10 @@ DECLARE
 
     PROCEDURE cleanup IS
     BEGIN
+        BEGIN
+            EXECUTE IMMEDIATE 'ALTER TABLE field DROP CONSTRAINT smoke_no_negative_superseded';
+        EXCEPTION WHEN OTHERS THEN NULL;   -- not there
+        END;
         -- audit_event is append-only; the owner lifts the trigger only to remove the test's own rows
         EXECUTE IMMEDIATE 'ALTER TRIGGER audit_event_append_only DISABLE';
         DELETE FROM audit_event WHERE submission_id = v_sub;
@@ -241,6 +250,79 @@ BEGIN
     check_('latest_rule_results is empty before the first run', v_rc%NOTFOUND);
     CLOSE v_rc;
     COMMIT;
+
+    ------------------------------------------------------------------ save_rule_results (FORALL)
+    v_rows_in(1).rule_id := 'B1'; v_rows_in(1).title := 'Bulk rule one'; v_rows_in(1).outcome := 'PASS';
+    v_rows_in(1).message := 'all good'; v_rows_in(1).input_field_ids := '[1, 2]'; v_rows_in(1).waived := 0;
+    v_rows_in(2).rule_id := 'B2'; v_rows_in(2).outcome := 'REFER';      -- title, message, ids, waived all NULL
+    v_rows_in(3).rule_id := 'B3'; v_rows_in(3).outcome := 'FLAG'; v_rows_in(3).waived := 1;
+    v_rows_in(3).source_clause := 'clause 4.2';
+    v_n := insurance_pkg.save_rule_results(v_sub, 'run-bulk', 'v3', v_rows_in);
+    check_('save_rule_results returns the number of rows inserted (3)', v_n = 3);
+    SELECT COUNT(*) INTO v_n FROM rule_result WHERE submission_id = v_sub AND run_id = 'run-bulk'
+       AND rules_version = 'v3';
+    check_('save_rule_results: 3 rows stored under the run id and rules version', v_n = 3);
+    SELECT COUNT(*) INTO v_n FROM rule_result WHERE run_id = 'run-bulk' AND submission_id = v_sub
+       AND ((rule_id = 'B1' AND TO_CHAR(input_field_ids) = '[1, 2]' AND waived = 0 AND TO_CHAR(message) = 'all good')
+         OR (rule_id = 'B2' AND TO_CHAR(input_field_ids) = '[]' AND waived = 0 AND title IS NULL)
+         OR (rule_id = 'B3' AND waived = 1 AND TO_CHAR(source_clause) = 'clause 4.2'));
+    check_('save_rule_results: values, NULL ids -> [], NULL waived -> 0, waived 1 kept', v_n = 3);
+    v_rows_in.DELETE;
+    check_('save_rule_results with no rows returns 0', insurance_pkg.save_rule_results(v_sub, 'run-none', 'v3', v_rows_in) = 0);
+    v_rc := insurance_pkg.latest_rule_results(v_sub);
+    v_n := 0;
+    LOOP FETCH v_rc INTO v_rr; EXIT WHEN v_rc%NOTFOUND; IF v_rr.run_id = 'run-bulk' THEN v_n := v_n + 1; END IF; END LOOP;
+    CLOSE v_rc;
+    check_('latest_rule_results now returns the bulk-saved run (3 rows of run-bulk)', v_n = 3);
+    COMMIT;
+
+    ------------------------------------------------------------------ supersede_fields (BULK COLLECT LIMIT, FORALL)
+    FOR i IN 1 .. 20 LOOP
+        INSERT INTO field (submission_id, entity_type, entity_key, field_name, field_value, method, status)
+        VALUES (v_sub, 'vehicle', 'vehicle:VIN1', 'year', '20' || i, 'llm_text',
+                CASE WHEN MOD(i, 2) = 0 THEN 'OK' ELSE 'LOW_CONFIDENCE' END);
+    END LOOP;
+    INSERT INTO field (submission_id, entity_type, entity_key, field_name, field_value, method, status)
+    VALUES (v_sub, 'vehicle', 'vehicle:VIN1', 'year', '2020', 'human', 'OK');                -- human: untouched
+    INSERT INTO field (submission_id, entity_type, entity_key, field_name, field_value, method, status)
+    VALUES (v_sub, 'vehicle', 'vehicle:VIN1', 'year', '1999', 'llm_text', 'SUPERSEDED');   -- already superseded
+    INSERT INTO field (submission_id, entity_type, entity_key, field_name, field_value, method, status)
+    VALUES (v_sub, 'vehicle', 'vehicle:VIN1', 'make', 'Volvo', 'llm_text', 'OK')
+    RETURNING id INTO v_keep;                                                                  -- other fact: untouched
+    INSERT INTO field (submission_id, entity_type, entity_key, field_name, field_value, method, status)
+    VALUES (v_sub, 'vehicle', 'vehicle:VIN1', 'make', 'Scania', 'llm_text', 'OK')
+    RETURNING id INTO v_extra;                                                                 -- named in p_extra_ids
+    COMMIT;
+    insurance_pkg.supersede_fields(v_sub, 'vehicle:VIN1', 'year', SYS.ODCINUMBERLIST(v_extra), 7, v_ids, v_failed);
+    COMMIT;
+    check_('supersede_fields (batches of 7): 20 matching rows + 1 extra id superseded, 0 failed',
+           v_ids.COUNT = 21 AND v_failed = 0);
+    SELECT COUNT(*) INTO v_n FROM field WHERE submission_id = v_sub AND entity_key = 'vehicle:VIN1'
+       AND status = 'SUPERSEDED' AND method <> 'human' AND JSON_VALUE(validation, '$.superseded_by_human') = 'true';
+    check_('supersede_fields: 21 rows SUPERSEDED and flagged', v_n = 21);
+    SELECT COUNT(*) INTO v_n FROM field WHERE (id = v_keep AND status = 'OK')
+        OR (submission_id = v_sub AND method = 'human' AND field_name = 'year' AND entity_key = 'vehicle:VIN1' AND status = 'OK');
+    check_('supersede_fields leaves the human row and the other fact alone', v_n = 2);
+    SELECT COUNT(*) INTO v_n FROM field WHERE submission_id = v_sub AND entity_key = 'vehicle:VIN1' AND field_name = 'year';
+    check_('supersede_fields keeps history: 22 rows for the fact (20 + human + old), none deleted', v_n = 22);
+    insurance_pkg.supersede_fields(v_sub, 'vehicle:VIN1', 'year', NULL, 1000, v_ids, v_failed);
+    check_('supersede_fields again: nothing left to supersede', v_ids.COUNT = 0 AND v_failed = 0);
+
+    -- SAVE EXCEPTIONS: a CHECK that rejects the update of one row; the other rows must still be updated
+    FOR i IN 1 .. 5 LOOP
+        INSERT INTO field (submission_id, entity_type, entity_key, field_name, field_value, method, confidence, status)
+        VALUES (v_sub, 'vehicle', 'vehicle:VIN2', 'year', '30' || i, 'llm_text', CASE WHEN i = 3 THEN -1 ELSE 0.5 END, 'OK');
+    END LOOP;
+    COMMIT;
+    EXECUTE IMMEDIATE 'ALTER TABLE field ADD CONSTRAINT smoke_no_negative_superseded '
+                   || 'CHECK (status <> ''SUPERSEDED'' OR confidence >= 0)';
+    insurance_pkg.supersede_fields(v_sub, 'vehicle:VIN2', 'year', NULL, 2, v_ids, v_failed);
+    COMMIT;
+    EXECUTE IMMEDIATE 'ALTER TABLE field DROP CONSTRAINT smoke_no_negative_superseded';
+    check_('SAVE EXCEPTIONS: 1 failed row counted, 4 reported superseded (batch size 2)', v_failed = 1 AND v_ids.COUNT = 4);
+    SELECT COUNT(*) INTO v_n FROM field WHERE submission_id = v_sub AND entity_key = 'vehicle:VIN2' AND status = 'SUPERSEDED';
+    SELECT COUNT(*) INTO v_rows FROM field WHERE submission_id = v_sub AND entity_key = 'vehicle:VIN2' AND status = 'OK' AND confidence = -1;
+    check_('SAVE EXCEPTIONS: the 4 good rows are SUPERSEDED, the rejected row is still OK', v_n = 4 AND v_rows = 1);
 
     ------------------------------------------------------------------ audit_event is append-only
     expect_error('audit_event UPDATE is rejected', -20001,

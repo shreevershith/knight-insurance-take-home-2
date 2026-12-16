@@ -1,0 +1,119 @@
+# 05 Tuning the app's hot queries on Oracle
+
+Everything below was run on Oracle Free (Docker, `FREEPDB1`, user `insurance`) with `05_tuning.sql`. The full console
+output, every plan and every timing, is in `05_tuning_output.txt`. The container is throttled by Oracle Free
+(2 CPUs, 2 GB), so absolute times mean little; the plans and buffer counts are the reliable part.
+
+## Data
+
+50,000 submissions, 1,000,000 `field` rows (20 per submission: 5 applicant facts, 3 drivers x 3 facts, 2 vehicles x 3
+facts), 500,000 `rule_result` rows (2 runs x 5 rules per submission). Loaded by `05_load.sql` in submission order, as
+the app writes rows. Statuses and methods are mixed: about 5% of `business_name` rows are SUPERSEDED, 2% are human.
+
+An earlier load of mine inserted the field rows `k`-major (all `business_name` rows first). That made every
+per-fact query look better clustered than it would be in real use, so I threw those results away and reloaded in
+submission order. The numbers below are from the reloaded data only.
+
+## The queries
+
+| | Query (as the app issues it) | Where |
+|---|---|---|
+| Q1 | `field WHERE submission_id = :s AND status <> 'REPLACED'` | review page, `app/web/main.py:298` |
+| Q2 | `field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'` | `app/review.py:29` (human_field, override) |
+| Q3 | `SELECT submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'` | index page, `app/web/main.py:186` (no submission filter: one row per submission, 47,500 rows) |
+| Q4a | `rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY` | `app/db.py:195` |
+| Q4b | `rule_result WHERE submission_id = :s AND run_id = :r` | `app/db.py:199` |
+| Q4c | the same in one statement | `insurance_pkg.latest_rule_results` |
+
+## Stages
+
+Each stage ran EXPLAIN PLAN, then the statement twice with `GATHER_PLAN_STATISTICS` and
+`DBMS_XPLAN.DISPLAY_CURSOR(... 'ALLSTATS LAST')` on the second run, then a timing loop (300 calls on random
+submissions for Q1, Q2, Q4; 3 calls for Q3; client-side, all rows fetched, warm cache).
+
+1. **BEFORE**: as loaded. Indexes the models define (`ix_field_submission_id`, `ix_rule_result_submission_id`,
+   `ix_rule_result_run_id`, primary keys), no optimizer statistics (the optimizer samples at parse time).
+2. **STATS_ONLY**: `DBMS_STATS.GATHER_TABLE_STATS`, nothing else changed.
+3. **FIELD_COMPOSITE**: `field(submission_id, entity_key, field_name)` replaces `ix_field_submission_id`.
+4. **FIELD_FACT_INDEX**: adds `field(entity_key, field_name, status)` for Q3.
+5. **RULE_RESULT_COMPOSITE**: `rule_result(submission_id, id)` replaces `ix_rule_result_submission_id`.
+
+## Timings (ms per call; from `05_tuning_output.txt`)
+
+| Query | BEFORE | STATS_ONLY | FIELD_COMPOSITE | FIELD_FACT_INDEX | RULE_RESULT_COMPOSITE |
+|---|---|---|---|---|---|
+| Q1 fields of a submission | 0.119 | 0.091 | 0.092 | 0.097 | 0.128 |
+| Q2 one fact | 0.065 | 0.045 | 0.038 | 0.041 | 0.041 |
+| Q3 company names (47,500 rows) | 320 | 282 | 166 | 132 | 133 |
+| Q4a latest row | 0.063 | 0.047 | 0.061 | 0.050 | 0.039 |
+| Q4b rows of the run | 0.072 | 0.049 | 0.054 | 0.049 | 0.054 |
+| Q4c one-statement form | 0.074 | 0.062 | 0.077 | 0.064 | 0.068 |
+
+Run-to-run noise on the sub-millisecond rows is about +-30%: I saw Q1 read 0.110 and 0.119 for the same BEFORE state
+in two runs, and 0.128 vs 0.092 for the same index state in different stages. Differences smaller than that are not
+results.
+
+## What each change did
+
+**Statistics alone: no plan changed.** Every plan in BEFORE and STATS_ONLY is the same. Statistics fixed the row
+estimates (Q1 421 -> 20 rows, Q3 110K -> 47,500 on the plan line) but the optimizer already picked the right plans
+with dynamic sampling. Q3 stayed a full scan.
+
+**Q1, Q2, Q4b, Q4c: nothing to fix.** Each submission has 20 field rows and 10 rule rows, so the existing
+single-column index already gives a 3-4 buffer lookup (Q2 BEFORE: `INDEX RANGE SCAN IX_FIELD_SUBMISSION_ID`, 4
+buffers). The composite index changes Q2's index scan from 20 rows to 1 (E-Rows 312 -> 1, A-Rows 20 -> 1) but the
+buffer count stays 4 and the call goes from 0.065 to 0.038 ms: real but tiny, at this data size. Q1 does not get
+faster (it only filters on submission and status; both indexes serve it equally). I would not have added the index
+for Q2 alone; it is justified by Q3 below. It replaces the old index, so the index count does not grow (the new one is 46 MB).
+
+**Q3 is the only query that was slow, and the composite index helped it, but not the way I intended.**
+BEFORE: `TABLE ACCESS FULL FIELD`, 28,192 buffers, 0.34-0.46 s server time. With the composite index in place the
+optimizer chose `INDEX SKIP SCAN IX_FIELD_SUB_ENTITY_NAME` (33,892 buffers, 0.17-0.21 s server time, 320 -> 166 ms
+per call as fetched by the client). A skip scan walks the index once per distinct leading value (here 50,000
+submissions), so it is a poor plan that happens to beat a full scan of this wide table; it would degrade as
+submissions grow. The dedicated index `ix_field_fact(entity_key, field_name, status)` did **not** help on its own:
+with it present the optimizer still chose the skip scan (see the plan for stage FIELD_FACT_INDEX), and the per-call
+time moved from 166 to 132 ms, which I cannot separate from noise. Forced with a hint it is the best plan I saw:
+
+```
+SELECT /*+ INDEX(field ix_field_fact) */ ...      (forced, from 05_tuning_output.txt)
+| 1 | TABLE ACCESS BY INDEX ROWID BATCHED | FIELD         | 11510 | 47500 | 00:00:00.11 | 27900 |
+|*2 |  INDEX RANGE SCAN                   | IX_FIELD_FACT | 11510 | 47500 | 00:00:00.01 |   350 |
+Q3 forced to ix_field_fact: 3 calls total 267 ms   avg 89.1 ms/call
+```
+
+That is 320 -> 89 ms (3.6x), against 133 ms for the plan the optimizer picks on its own. The optimizer does not
+choose it because its estimate is 11,510 rows against 47,500 actual (no histogram on `field_name`/`entity_key`,
+and `status` is correlated with them), which makes the index look 2,781 cost units against the skip scan's. I did not
+try histograms or extended statistics, and I did not try a hint in the app (the app's queries are SQLAlchemy on
+PostgreSQL; a hint would be Oracle-only). The script therefore drops `ix_field_fact` at the end: unused by the
+optimizer, it would only cost writes and 20 MB.
+
+**A caveat for Q3:** it returns 47,500 rows including a CLOB column, so part of every call is moving rows to the
+client (I did not measure that split). The larger fix is in the app, not the database: the index page needs the
+company name of the submissions it shows, not of all 50,000. That was out of scope here.
+
+**Q4a (latest rule row): the change that did what the theory says.** `rule_result(submission_id, id)` turns
+`SORT ORDER BY STOPKEY` over 10 rows into `INDEX RANGE SCAN DESCENDING` with a stop key (Q4a plan: 6 operations ->
+4; buffers 4 -> 4; E-Rows 10 -> 2). Time 0.047-0.063 -> 0.039 ms, within noise. For Q4c the same index lets
+`SELECT MAX(id)` use `INDEX RANGE SCAN (MIN/MAX)` (visible in the final plan, `FIRST ROW`, 3 buffers instead of a 10-row
+scan). At 10 rows per submission none of this matters in practice; at 10,000 rule rows per submission it would.
+
+## Net result
+
+- Worth having: `field(submission_id, entity_key, field_name)` (Q2 and Q3, replaces the single-column index) and
+  `rule_result(submission_id, id)` (Q4a, Q4c, replaces the single-column index).
+- Not worth having: `field(entity_key, field_name, status)`, unless Q3 is hinted or its row estimate is fixed. It
+  is dropped by the script.
+- Statistics: no plan change here, but without them the optimizer sampled every parse. Gather them after bulk loads.
+- Unverified: how any of this behaves on a real 19c instance, with the real app's queries (SQLAlchemy would emit
+  `FETCH FIRST`/`OFFSET` differently on Oracle), or with other submission sizes.
+
+## Side finding: deleting `field` rows
+
+`field.overrides_field_id` is a self-referencing foreign key with no index. Deleting the 1,000,000 test rows with that
+constraint enabled ran for over an hour without finishing (undo records grew by about 1,000 per 30 s), and I killed it.
+With the constraint disabled the same delete took a few minutes. I believe the missing index on the child column is the
+cause (each deleted row searches `field` for rows pointing at it); I did not run a test that isolates it. The app never
+deletes `field` rows, so it is not a runtime problem, but `05_load.sql` disables the constraint for its reset delete
+for this reason.

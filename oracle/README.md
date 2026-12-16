@@ -10,7 +10,10 @@ by the app.
 | `02_insurance_pkg.sql` | PL/SQL package `insurance_pkg` |
 | `03_smoke_test.sql` | End-to-end check of the package; prints PASS/FAIL per check, removes its own rows |
 | `04_concurrency_test.md` | Two-session claim test: exact commands and the output seen |
-| `smoke_output.txt` | Output of the smoke test run described below |
+| `smoke_output.txt` | Output of the smoke test (53 checks) |
+| `05_tuning.sql`, `05_load.sql`, `05_measure.sql`, `05_load_skipped.sql` | Index tuning experiment: loads 50,000 submissions (1M `field`, 500K `rule_result` rows), measures plans and timings in 5 stages |
+| `05_tuning.md` | The results and what changed, with the real plans and timings |
+| `05_tuning_output.txt` | Full console output of the tuning run |
 
 ## How to run
 
@@ -44,8 +47,8 @@ database `FREEPDB1`, user `insurance`.
 - `01_schema.sql`: ran clean on the first try.
 - `02_insurance_pkg.sql`: first run failed to compile (package-private functions `utc_now` and `secs` are not
   allowed inside SQL statements). I inlined them; the second run compiled with no errors.
-- `03_smoke_test.sql`: first run failed to compile (CLOB columns compared with `=`; ORA-22848). I wrapped them in
-  `TO_CHAR`. Second run: **41 passed, 0 failed** (full output in `smoke_output.txt`). It covers enqueue, claim, no
+- `03_smoke_test.sql` (first version): first run failed to compile (CLOB columns compared with `=`; ORA-22848). I wrapped them in
+  `TO_CHAR`. Second run: 41 passed. After `save_rule_results` and `supersede_fields` were added: **53 passed, 0 failed** (output in `smoke_output.txt`). It covers enqueue, claim, no
   double-claim, renew, DONE, retry with backoff then FAILED, lease takeover, give-up on an expired last-attempt
   lease, `override_field` (new human row, old rows SUPERSEDED and kept, conflict resolved, audit event, second
   override, refusal while PROCESSING, missing reason), `latest_rule_results`, and the append-only trigger
@@ -53,6 +56,8 @@ database `FREEPDB1`, user `insurance`.
 - `04_concurrency_test.md`: two separate sqlplus sessions. With one session holding an uncommitted lock on the
   older job, the other session claimed the next job without waiting, and claimed the first one after the lock was
   released. See that file for the output and its limits (the simultaneous-start case is weak evidence).
+
+- `05_tuning.sql`: needs `GRANT SELECT_CATALOG_ROLE TO insurance` (as SYS). Several runs were needed: a first query-text bug hid the plans, an unordered load made the data unrealistically clustered, and a 1M-row delete with the self-FK enabled never finished (see `05_tuning.md`). The results in `05_tuning.md` come from the last, clean run.
 
 Not done: the app was not pointed at Oracle, and nothing was tested on Oracle 19c itself, only on the Oracle Free
 release that the `free` image currently serves. No load test.
@@ -68,6 +73,8 @@ release that the `free` image currently serves. No load test.
 | `db.audit(...)` | `add_audit_event(...)` returns event id | no commit |
 | `review.override_field(...)` | `override_field(field_id, value, reason, actor)` returns the new field id | no commit; ORA-20020 no reason, -20021 not found, -20022 PROCESSING |
 | `db.latest_rule_results(...)` | `latest_rule_results(sub)` returns `SYS_REFCURSOR` | unordered, as in Python |
+| `rules.engine` saving a run | `save_rule_results(sub, run_id, rules_version, rows)` returns rows inserted | `FORALL` insert of a `rule_result_tab`; no commit |
+| `review._supersede_extracted(...)` | `supersede_fields(sub, entity_key, field_name, extra_ids, batch_size, o_ids, o_failed)` | `BULK COLLECT ... LIMIT` loop, then `FORALL ... SAVE EXCEPTIONS`; a failing row is counted in `o_failed`, the others still update; `override_field` calls it. `o_ids` is a `SYS.ODCINUMBERLIST` (at most 32,767 ids) |
 
 Not ported from `override_field`: the call to `evaluate()` (the rules engine) and `_analysis_out_of_date()` (it
 builds its text from `app/web/labels.py`). Both stay in Python.
