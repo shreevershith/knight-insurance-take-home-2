@@ -1,0 +1,46 @@
+PASS  enqueue_job: QUEUED, 0 attempts, max_attempts 3
+PASS  enqueue_job rejects an unknown kind (got ORA-20010)
+PASS  claim_next_job returns the queued job (attempt 1, kind run)
+PASS  claim_next_job marks it RUNNING under worker w1 with a lease in the future
+PASS  no double-claim: a second worker gets nothing while the lease is live
+PASS  renew_lease by the holder returns 1
+PASS  renew_lease extends lease_until
+PASS  renew_lease by another worker returns 0
+PASS  finish_job returns DONE when the submission is DONE
+PASS  finished job: DONE, lease cleared, finished_at set
+PASS  a DONE job is never claimed again
+PASS  attempt 1 claimed, kind analysis
+PASS  finish_job after a failed attempt 1 requeues
+PASS  retry: QUEUED, error kept, lease cleared, backoff 30 s ahead
+PASS  retry: submission back to PROCESSING with the retry step
+PASS  a job inside its backoff is not claimed
+PASS  after the backoff the job is claimed again (attempt 2)
+PASS  finish_job on the last attempt returns FAILED
+PASS  give-up: job FAILED with error and finished_at
+PASS  give-up: submission FAILED, "Failed after 2 attempt(s): ..."
+PASS  job_log has the retry WARN and the give-up ERROR
+PASS  expired lease: w2 takes the job over (attempt 2)
+PASS  the dead worker w1 can no longer renew
+PASS  the dead worker w1 finishing gets the job's current status, RUNNING
+PASS  lease expired on the last attempt: gives up instead of claiming
+PASS  override_field without a reason raises ORA-20020 (got ORA-20020)
+PASS  override_field adds a new method=human row (value trimmed, links to the old row)
+PASS  both extracted rows of the fact are SUPERSEDED and flagged
+PASS  history kept: the original value is still there, unchanged
+PASS  history kept: 3 rows for the fact (2 extracted + 1 human), none deleted
+PASS  the open conflict on that fact is RESOLVED; the one on another fact stays OPEN
+PASS  audit_event written: before.field_id = old, after.field_id = new, superseded ids listed
+PASS  a second override supersedes the first human row and keeps it
+PASS  two overrides, two audit events
+PASS  override_field refuses while the submission is PROCESSING (ORA-20022)
+PASS  latest_rule_results returns only the latest run (3 rows of run-new)
+PASS  latest_rule_results is empty before the first run
+PASS  audit_event UPDATE is rejected (got ORA-20001)
+PASS  audit_event DELETE is rejected (got ORA-20001)
+PASS  audit_event rows are unchanged
+PASS  cleanup removed the test rows
+----
+41 passed, 0 failed
+
+PL/SQL procedure successfully completed.
+
