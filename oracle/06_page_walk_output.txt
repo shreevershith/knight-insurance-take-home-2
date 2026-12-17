@@ -1,8 +1,0 @@
-Elapsed: 00:00:00.01
-Elapsed: 00:00:00.00
-total=50023 pages=1001 rows returned over all pages=50023 distinct ids=50023
-duplicates=0 missing=0 out-of-order=0
-PASS
-Elapsed: 00:00:05.51
-Elapsed: 00:00:00.03
-Elapsed: 00:00:00.01
