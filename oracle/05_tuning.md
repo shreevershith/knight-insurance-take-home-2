@@ -109,11 +109,32 @@ scan). At 10 rows per submission none of this matters in practice; at 10,000 rul
 - Unverified: how any of this behaves on a real 19c instance, with the real app's queries (SQLAlchemy would emit
   `FETCH FIRST`/`OFFSET` differently on Oracle), or with other submission sizes.
 
-## Side finding: deleting `field` rows
+## Deleting `field` rows: the unindexed self-referencing FK (isolated)
 
-`field.overrides_field_id` is a self-referencing foreign key with no index. Deleting the 1,000,000 test rows with that
-constraint enabled ran for over an hour without finishing (undo records grew by about 1,000 per 30 s), and I killed it.
-With the constraint disabled the same delete took a few minutes. I believe the missing index on the child column is the
-cause (each deleted row searches `field` for rows pointing at it); I did not run a test that isolates it. The app never
-deletes `field` rows, so it is not a runtime problem, but `05_load.sql` disables the constraint for its reset delete
-for this reason.
+`field.overrides_field_id` is a self-referencing foreign key. Earlier the 1,000,000-row reset delete with the
+constraint enabled ran over an hour without finishing; I suspected the missing index but had not tested it.
+`05_delete_test.sql` now isolates it: a 50,000-row sample of the real `field` table is copied to a scratch table with
+the same primary key and the same self-referencing FK, and `DELETE FROM` the whole sample is timed with the
+constraint enabled, with and without an index on `overrides_field_id`. The same 50,000 rows are reloaded for each run.
+Each pair was run twice (full output: `05_delete_test_output.txt`).
+
+| Run | Rows deleted | Elapsed | Logical reads | Table scans during the delete |
+|---|---|---|---|---|
+| A: FK, no index | 50,000 | 247.5 s | 69,911,447 | 50,000 (short scans) |
+| B: FK, index on `overrides_field_id` | 50,000 | 1.12 s | 211,449 | 0 |
+| A again | 50,000 | 235.9 s | 69,911,220 | 50,000 |
+| B again | 50,000 | 1.36 s | 211,214 | 0 |
+
+Yes, the index explains it. Without it, every deleted row triggers one scan of the table to look for child rows
+(50,000 rows deleted = 50,000 scans, about 1,400 buffers each). With it, that lookup is an index probe, and block
+changes (undo/redo) are identical in both runs (about 208,000), so the difference is all lookup cost. The cost grows
+with rows deleted times table size, which is why the 1M-row delete over a 1M-row table never finished. I did not
+re-run that original, unindexed 1M-row delete to the end, so the "hours" figure for it is not extrapolated here.
+
+Change made: `ix_field_overrides_field_id` is in `01_schema.sql`, and `05_load.sql` no longer disables the
+constraint. Verified by running `05_load.sql` as written with the constraint enabled on the full data: the reset
+delete of 500,000 `rule_result`, 1,000,000 `field` and 50,000 `submission` rows took 54.5 s, 136.8 s (2 min 17 s) and
+23.2 s, and the reload then ran to completion (`05_load_output.txt`).
+
+Scope of the test: the scratch table has the same columns and constraints as `field` but not its other indexes, and a
+50,000-row table is much smaller than the real one, so the absolute seconds belong to this sample.

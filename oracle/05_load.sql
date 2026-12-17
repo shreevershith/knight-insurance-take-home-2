@@ -1,13 +1,8 @@
 -- Called by 05_tuning.sql when the tuning data is not already loaded: remove old tuning rows, load fresh ones.
--- field.overrides_field_id is a self-referencing FK with no index: deleting a million field rows with it
--- enabled took over an hour without finishing (each deleted row has to look for child rows), so lift it
--- for the reset and re-enable it after (re-enabling validates the remaining rows in one pass).
-ALTER TABLE field DISABLE CONSTRAINT field_overrides_fk;
 DELETE FROM rule_result WHERE submission_id IN (SELECT id FROM submission WHERE sender LIKE '%@tuning.test');
 DELETE FROM field WHERE submission_id IN (SELECT id FROM submission WHERE sender LIKE '%@tuning.test');
 DELETE FROM submission WHERE sender LIKE '%@tuning.test';
 COMMIT;
-ALTER TABLE field ENABLE CONSTRAINT field_overrides_fk;
 
 PROMPT == load: 50,000 submissions, 20 field rows and 10 rule_result rows each
 INSERT INTO submission (sender, subject, status, decision, team, rules_version)
