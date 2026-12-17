@@ -52,6 +52,4 @@ Oracle checks ran on Oracle Free 23ai in Docker (`FREEPDB1`). Details, plans and
   the Oracle schema. On PostgreSQL the statements were only compiled; the route ran on SQLite.
 - **HTML rendering and network time**: the Oracle measurements stop at the database.
 - `CREATE INDEX CONCURRENTLY` duration on a large PostgreSQL table (the test tables were empty).
-- Concurrency (`oracle/04_concurrency_test.md`): the two-session test showing `SKIP LOCKED` skipping a locked job ran;
-  the plain "two sessions claim" test is weak evidence.
 - Behaviour with other data shapes than the 20 field and 10 rule rows per submission used in the tuning data.
