@@ -183,7 +183,28 @@ statements here are the generated SQL with those two names substituted. The IN l
 - Page 1 has only 25 names because the 23 newest rows are the scratch submissions, which have no fields; the other
   rows are 27 tuning submissions, and the 2 missing names are consistent with superseded `business_name` rows (about 5% are). I did not recount them.
 - The timings are sqlplus's own elapsed time including printing the rows, not buffer-level measurements.
-- There are no `conflict` rows in this data, so that statement ran but returned nothing; its execution is verified, not its result.
+- There were no `conflict` rows in this data at that point, so that statement returned nothing in this table; the next section checks its result.
+
+### Open-conflict count
+
+Eight scratch `conflict` rows were inserted on the 50,000-submission data (all rolled back; 0 left afterwards), then the
+page's statement was run as SQLAlchemy's Oracle dialect renders it (`SELECT conflict.submission_id, count(*) ... WHERE
+conflict.submission_id IN (<ids of the page>) AND conflict.status = 'OPEN' GROUP BY conflict.submission_id`; no column
+renames were needed). `06_conflict_check.sql`, `06_conflict_check_output.txt`:
+
+| Page | Submissions with conflict rows | Expected | Returned |
+|---|---|---|---|
+| 1 | newest: 2 OPEN + 1 RESOLVED; 6th: 1 OPEN; 11th: 1 RESOLVED only | 2 rows: (newest, 2), (6th, 1) | the same 2 rows, PASS |
+| 2 | newest on that page: 3 OPEN | 1 row: (id, 3) | the same row, PASS |
+
+The page-2 conflicts do not appear in the page-1 result, and RESOLVED rows are not counted.
+
+On SQLite, through the real route, `tests/test_index_page.py` seeds the same kind of case (a submission with 2 OPEN + 1 RESOLVED,
+one with 1 OPEN, one with only RESOLVED, and one on page 2 with 3 OPEN) and checks the "N open conflicts" text per submission on
+pages 1 and 2, including the singular and plural wording. This test checks the counts shown; it would not fail if the
+statement were unfiltered by the page's ids, since the counts for the page's own submissions would be the same.
+
+Not covered here: the Oracle result went through sqlplus, not through the app's template.
 
 ### Page ordering is deterministic
 
@@ -206,7 +227,8 @@ tie-breaker; I changed no code. Checks that ran:
 - an Oracle walk of all 1,001 pages: 0 duplicates, 0 missing, 0 out of order (`06_page_walk.sql`);
 - the SQLite page-walk test, through the real route;
 - `oracle/03_smoke_test.sql`: 53 passed, 0 failed (re-run after each commit);
-- the Python tests: 123 passed (SQLite);
+- the open-conflict count: on SQLite through the real route (`test_open_conflict_counts_are_per_submission_and_only_for_the_page`) and on the Oracle container (`06_conflict_check.sql`), see below;
+- the Python tests: 124 passed (SQLite);
 - `CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_field_overrides_field_id ...` on a real PostgreSQL 18.6 server, run twice, on an old-schema database (empty tables);
 - the page's SQLAlchemy statements compile, with no hints, to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle dialect;
 - all timings and buffer counts in the tables above, on Oracle Free 23ai in Docker.
@@ -215,7 +237,6 @@ tie-breaker; I changed no code. Checks that ran:
 - a real 19c instance;
 - the page query through SQLAlchemy on a live PostgreSQL or Oracle (the Oracle statements were the generated SQL run by hand in sqlplus, with `field.name`/`field.value` renamed to `field_name`/`field_value`);
 - HTML rendering and network time (the Oracle measurements stop at the database);
-- the result of the open-conflict count (the statement ran on Oracle, but no `conflict` rows were loaded);
 - behaviour with other data shapes.
 
 **PostgreSQL foreign-key index.** `app/db.py` now declares `ix_field_overrides_field_id` on `field.overrides_field_id`, so new

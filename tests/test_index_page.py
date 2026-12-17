@@ -66,3 +66,42 @@ def test_walking_every_page_shows_each_submission_exactly_once():
     assert len(seen) == len(set(seen)), "a submission appeared on two pages"
     assert sorted(seen) == sorted(everyone), "a submission was missing from every page"
     assert seen == sorted(everyone, reverse=True)
+
+
+def test_open_conflict_counts_are_per_submission_and_only_for_the_page():
+    """Conflicts on submissions inside one page and outside it: the page shows each of its submissions' OPEN count
+    (RESOLVED ones don't count) and nothing for submissions that are on other pages."""
+    import re
+    from app.db import Conflict
+    ids = _seed(INDEX_PAGE_SIZE + 10)            # the newest 50 are page 1, the 10 older ones start page 2 (or later)
+    newest, older = ids[::-1][:INDEX_PAGE_SIZE], ids[::-1][INDEX_PAGE_SIZE:]
+    a, b, c, d = newest[0], newest[5], newest[10], newest[20]
+    e = older[0]
+
+    def conflict(sub_id, status):
+        return Conflict(submission_id=sub_id, kind="CONFLICT", entity_key="applicant", field_name="phone", status=status)
+    with SessionLocal() as db:
+        db.add_all([conflict(a, "OPEN"), conflict(a, "OPEN"), conflict(a, "RESOLVED"),   # a: 2 open (+1 resolved)
+                    conflict(b, "OPEN"),                                                  # b: 1 open
+                    conflict(c, "RESOLVED"),                                              # c: none open
+                    conflict(e, "OPEN"), conflict(e, "OPEN"), conflict(e, "OPEN")])       # e: 3 open, on another page
+        db.commit()
+
+    def counts(html):
+        out = {}
+        for item in html.split("<li")[1:]:
+            m = re.search(r'href="/submissions/(\d+)"', item)
+            if m:
+                n = re.search(r"(\d+) open conflict", item)
+                out[int(m.group(1))] = int(n.group(1)) if n else 0
+        return out
+
+    client = TestClient(app)
+    page1 = counts(client.get("/").text)
+    assert set(newest) <= set(page1) and e not in page1
+    assert {i: n for i, n in page1.items() if n} == {a: 2, b: 1}
+    assert page1[c] == 0 and page1[d] == 0
+    page2 = counts(client.get("/?page=2").text)
+    assert page2[e] == 3 and {i: n for i, n in page2.items() if n} == {e: 3}
+    assert "1 open conflict</span>" in client.get("/").text and "2 open conflicts</span>" in client.get("/").text
+    assert "3 open conflicts</span>" in client.get("/?page=2").text
