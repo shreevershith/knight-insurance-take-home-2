@@ -1,0 +1,102 @@
+
+
+
+
+
+
+== A1: one page of submissions (the page query, newest first)
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	8pnns3pfa3pcp, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* A1 162827751 */ * FROM
+submission ORDER BY id DESC OFFSET 0 ROWS FETCH FIRST 50 ROWS ONLY
+
+Plan hash value: 3299986228
+
+-------------------------------------------------------------------------------------------------------
+| Id  | Operation		      | Name	    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	      | 	    |	   1 |	      |     50 |00:00:00.01 |	   12 |
+|*  1 |  VIEW			      | 	    |	   1 |	   50 |     50 |00:00:00.01 |	   12 |
+|*  2 |   WINDOW NOSORT STOPKEY       | 	    |	   1 |	   50 |     50 |00:00:00.01 |	   12 |
+|   3 |    TABLE ACCESS BY INDEX ROWID| SUBMISSION  |	   1 |	50000 |     50 |00:00:00.01 |	   12 |
+|   4 |     INDEX FULL SCAN DESCENDING| SYS_C008833 |	   1 |	   50 |     50 |00:00:00.01 |	    5 |
+-------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("from$_subquery$_002"."rowlimit_$$_rownumber"<=50 AND
+	      "from$_subquery$_002"."rowlimit_$$_rownumber">0))
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY "SUBMISSION"."ID" DESC )<=50)
+
+== A2: company names for the 50 ids on the page
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	dh5p4bdw2gtju, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* A2 162827751 */ submission_id,
+field_value FROM field WHERE submission_id IN
+(716651,716652,716653,716654,716655,716656,716657,716658,716659,716660,7
+16661,716662,716663,716664,716665,716666,716667,716668,716669,716670,716
+671,716672,716673,716674,716675,716676,716677,716678,716679,716680,71668
+1,716682,716683,716684,716685,716686,716687,716688,716689,716690,716691,
+716692,716693,716694,716695,716696,716697,716698,716699,716700) AND
+entity_key = 'applicant' AND field_name = 'business_name' AND status =
+'OK'
+
+Plan hash value: 3191330572
+
+-------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			     | Name		      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		     |			      |      1 |	|     47 |00:00:00.01 |      77 |
+|   1 |  INLIST ITERATOR		     |			      |      1 |	|     47 |00:00:00.01 |      77 |
+|*  2 |   TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		      |     50 |     47 |     47 |00:00:00.01 |      77 |
+|*  3 |    INDEX RANGE SCAN		     | IX_FIELD_SUBMISSION_ID |     50 |    999 |   1000 |00:00:00.01 |      44 |
+-------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter(("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant' AND "STATUS"='OK'))
+   3 - access(("SUBMISSION_ID"=716651 OR "SUBMISSION_ID"=716652 OR "SUBMISSION_ID"=716653 OR
+	      "SUBMISSION_ID"=716654 OR "SUBMISSION_ID"=716655 OR "SUBMISSION_ID"=716656 OR "SUBMISSION_ID"=716657 OR
+	      "SUBMISSION_ID"=716658 OR "SUBMISSION_ID"=716659 OR "SUBMISSION_ID"=716660 OR "SUBMISSION_ID"=716661 OR
+	      "SUBMISSION_ID"=716662 OR "SUBMISSION_ID"=716663 OR "SUBMISSION_ID"=716664 OR "SUBMISSION_ID"=716665 OR
+	      "SUBMISSION_ID"=716666 OR "SUBMISSION_ID"=716667 OR "SUBMISSION_ID"=716668 OR "SUBMISSION_ID"=716669 OR
+	      "SUBMISSION_ID"=716670 OR "SUBMISSION_ID"=716671 OR "SUBMISSION_ID"=716672 OR "SUBMISSION_ID"=716673 OR
+	      "SUBMISSION_ID"=716674 OR "SUBMISSION_ID"=716675 OR "SUBMISSION_ID"=716676 OR "SUBMISSION_ID"=716677 OR
+	      "SUBMISSION_ID"=716678 OR "SUBMISSION_ID"=716679 OR "SUBMISSION_ID"=716680 OR "SUBMISSION_ID"=716681 OR
+	      "SUBMISSION_ID"=716682 OR "SUBMISSION_ID"=716683 OR "SUBMISSION_ID"=716684 OR "SUBMISSION_ID"=716685 OR
+	      "SUBMISSION_ID"=716686 OR "SUBMISSION_ID"=716687 OR "SUBMISSION_ID"=716688 OR "SUBMISSION_ID"=716689 OR
+	      "SUBMISSION_ID"=716690 OR "SUBMISSION_ID"=716691 OR "SUBMISSION_ID"=716692 OR "SUBMISSION_ID"=716693 OR
+	      "SUBMISSION_ID"=716694 OR "SUBMISSION_ID"=716695 OR "SUBMISSION_ID"=716696 OR "SUBMISSION_ID"=716697 OR
+	      "SUBMISSION_ID"=716698 OR "SUBMISSION_ID"=716699 OR "SUBMISSION_ID"=716700))
+
+Note
+-----
+   - statistics feedback used for this statement
+
+== A3: COUNT for the header
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	f9qxbvh6g52dy, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* A3 162827751 */ COUNT(*) FROM
+submission
+
+Plan hash value: 3839551854
+
+-----------------------------------------------------------------------------------------------
+| Id  | Operation	      | Name	    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      | 	    |	   1 |	      |      1 |00:00:00.01 |	  109 |
+|   1 |  SORT AGGREGATE       | 	    |	   1 |	    1 |      1 |00:00:00.01 |	  109 |
+|   2 |   INDEX FAST FULL SCAN| SYS_C008833 |	   1 |	50000 |  50000 |00:00:00.01 |	  109 |
+-----------------------------------------------------------------------------------------------
+

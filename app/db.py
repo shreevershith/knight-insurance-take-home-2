@@ -99,7 +99,8 @@ class Field(Base):
     validation: Mapped[dict] = mapped_column(JSON, default=dict)  # {check_name: passed?}
     # OK | LOW_CONFIDENCE | SUPERSEDED (replaced by a human override)
     status: Mapped[str] = mapped_column(String(20), default="OK")
-    overrides_field_id: Mapped[int | None] = mapped_column(ForeignKey("field.id"), nullable=True)
+    # indexed so deleting a field row does not scan the table once per row to check for children (see oracle/05_tuning.md)
+    overrides_field_id: Mapped[int | None] = mapped_column(ForeignKey("field.id"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     page: Mapped["Page | None"] = relationship()

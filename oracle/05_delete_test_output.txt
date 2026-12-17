@@ -1,0 +1,9 @@
+No errors.
+== FK enabled, NO index on overrides_field_id
+A: no index			   rows=50000  elapsed_s=247.51  logical_reads=69911447  long_scans=0  short_scans=50000  block_changes=208499
+== same sample reloaded, index on overrides_field_id created first
+B: index on overrides_field_id	   rows=50000  elapsed_s=1.12  logical_reads=211449  long_scans=0  short_scans=0  block_changes=208496
+== repeat A and B once more to see run-to-run spread
+A again: no index		   rows=50000  elapsed_s=235.88  logical_reads=69911220  long_scans=0  short_scans=50000  block_changes=208431
+B again: index			   rows=50000  elapsed_s=1.36  logical_reads=211214  long_scans=0  short_scans=0  block_changes=208425
+

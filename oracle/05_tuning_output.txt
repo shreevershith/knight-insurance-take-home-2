@@ -1,0 +1,1955 @@
+== reset: restore the 01_schema.sql indexes, delete statistics (and reload the data if it is not all there)
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.22
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:03.23
+
+
+
+
+1 row selected.
+
+Elapsed: 00:00:00.05
+== tuning data already loaded (50,000 submissions, 1,000,000 field rows, 500,000 rule_result rows): load skipped
+== loaded
+
+SUBMISSIONS FIELD_ROWS RULE_RESULT_ROWS
+----------- ---------- ----------------
+      50000    1000000		 500000
+
+1 row selected.
+
+Elapsed: 00:00:00.03
+
+TABLE_NAME   INDEX_NAME
+------------ --------------------------------
+COLS
+------------------------------------------------
+FIELD	     IX_FIELD_SUBMISSION_ID
+SUBMISSION_ID
+
+FIELD	     SYS_C008867
+ID
+
+RULE_RESULT  IX_RULE_RESULT_RUN_ID
+RUN_ID
+
+
+TABLE_NAME   INDEX_NAME
+------------ --------------------------------
+COLS
+------------------------------------------------
+RULE_RESULT  IX_RULE_RESULT_SUBMISSION_ID
+SUBMISSION_ID
+
+RULE_RESULT  SYS_C008892
+ID
+
+
+5 rows selected.
+
+Elapsed: 00:00:00.02
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.09
+
+TABLE_NAME     NUM_ROWS LAST_ANALYZED
+------------ ---------- --------------------
+FIELD
+RULE_RESULT
+SUBMISSION
+
+3 rows selected.
+
+Elapsed: 00:00:00.00
+
+################################################################################
+# STAGE: BEFORE
+################################################################################
+
+
+
+Elapsed: 00:00:00.00
+Elapsed: 00:00:00.02
+
+===== Q1  fields of one submission (review page, app/web/main.py:298)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Rows  | Cost (%CPU)| Time     |
+------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	8570 |	 908   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	8570 |	 908   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	3428 |	   1   (0)| 00:00:01 |
+------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+Elapsed: 00:00:00.03
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	0867jt8ryh3rb, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM
+field WHERE submission_id = :s AND status <> 'REPLACED'
+
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	    1 |        |     20 |00:00:00.01 |	     4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	    1 |    421 |     20 |00:00:00.01 |	     4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	    1 |    312 |     20 |00:00:00.01 |	     3 |
+------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=:S)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+
+Elapsed: 00:00:00.02
+
+===== Q2  one fact of one submission (human_field / _supersede_extracted, app/review.py:29)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Rows  | Cost (%CPU)| Time     |
+------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	   1 |	 908   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	   1 |	 908   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	3428 |	   1   (0)| 00:00:01 |
+------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("ENTITY_KEY"=:K AND "FIELD_NAME"=:N AND "METHOD"='human' AND "STATUS"='OK')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+Elapsed: 00:00:00.03
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	bz0v8dg5zra71, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM
+field WHERE submission_id = :s AND entity_key = :k AND field_name = :n
+AND method = 'human' AND status = 'OK'
+
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	    1 |        |      0 |00:00:00.01 |	     4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	    1 |      1 |      0 |00:00:00.01 |	     4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	    1 |    312 |     20 |00:00:00.01 |	     3 |
+------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("ENTITY_KEY"=:K AND "FIELD_NAME"=:N AND "METHOD"='human' AND "STATUS"='OK'))
+   2 - access("SUBMISSION_ID"=:S)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+
+Elapsed: 00:00:00.02
+
+===== Q3  company name of every submission (index page, app/web/main.py:186)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 110187660
+
+-------------------------------------------------------------------
+| Id  | Operation	  | Name  | Rows  | Cost (%CPU)| Time	  |
+-------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |	  |   110K|  7695   (1)| 00:00:01 |
+|*  1 |  TABLE ACCESS FULL| FIELD |   110K|  7695   (1)| 00:00:01 |
+-------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name'
+	      AND "STATUS"='OK')
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	fdxzjsx4bj68t, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */
+submission_id, field_value FROM field WHERE entity_key = 'applicant'
+AND field_name = 'business_name' AND status = 'OK'
+
+Plan hash value: 110187660
+
+-------------------------------------------------------------------------------------
+| Id  | Operation	  | Name  | Starts | E-Rows | A-Rows |	 A-Time   | Buffers |
+-------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |	  |	 1 |	    |  47500 |00:00:00.46 |   28192 |
+|*  1 |  TABLE ACCESS FULL| FIELD |	 1 |  47500 |  47500 |00:00:00.46 |   28192 |
+-------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name' AND
+	      "STATUS"='OK'))
+
+Note
+-----
+   - statistics feedback used for this statement
+
+Elapsed: 00:00:00.02
+
+===== Q4a  latest rule result row (db.latest_rule_results, app/db.py:195)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1536753265
+
+-------------------------------------------------------------------------------------
+| Id  | Operation		      | Name	    | Rows  | Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	      | 	    |	  1 |	 37   (0)| 00:00:01 |
+|*  1 |  COUNT STOPKEY		      | 	    |	    |		 |	    |
+|   2 |   VIEW			      | 	    |  5216 |	 37   (0)| 00:00:01 |
+|*  3 |    TABLE ACCESS BY INDEX ROWID| RULE_RESULT |  5216 |	 37   (0)| 00:00:01 |
+|   4 |     INDEX FULL SCAN DESCENDING| SYS_C008892 |	200 |	  2   (0)| 00:00:01 |
+-------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter("SUBMISSION_ID"=TO_NUMBER(:S))
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	cdpmhypq1a6wf, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM
+rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW
+ONLY
+
+Plan hash value: 1384424235
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|*  1 |  COUNT STOPKEY			       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|   2 |   VIEW				       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |	|	|	   |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |  2048 |  2048 | 2048	(0)|
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |      1 |     10 |     10 |00:00:00.01 |       4 |	|	|	   |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |     10 |00:00:00.01 |       3 |	|	|	   |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=:S)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+
+Elapsed: 00:00:00.01
+
+===== Q4b  rows of that run (db.latest_rule_results, app/db.py:199)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM rule_result WHERE submission_id = :s AND run_id = :r
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 4142458118
+
+------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name			   | Rows  | Cost (%CPU)| Time	   |
+------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |				   |	52 |	14   (0)| 00:00:01 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		   |	52 |	14   (0)| 00:00:01 |
+|   2 |   BITMAP CONVERSION TO ROWIDS	    |				   |	   |		|	   |
+|   3 |    BITMAP AND			    |				   |	   |		|	   |
+|   4 |     BITMAP CONVERSION FROM ROWIDS   |				   |	   |		|	   |
+|*  5 |      INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID	   |  2086 |	 1   (0)| 00:00:01 |
+|   6 |     BITMAP CONVERSION FROM ROWIDS   |				   |	   |		|	   |
+|*  7 |      INDEX RANGE SCAN		    | IX_RULE_RESULT_SUBMISSION_ID |  2086 |	 1   (0)| 00:00:01 |
+------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - access("RUN_ID"=:R)
+   7 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	57npppt56f5tv, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ * FROM
+rule_result WHERE submission_id = :s AND run_id = :r
+
+Plan hash value: 4142458118
+
+------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name			   | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |				   |	  1 |	     |	    5 |00:00:00.01 |	   7 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		   |	  1 |	  51 |	    5 |00:00:00.01 |	   7 |
+|   2 |   BITMAP CONVERSION TO ROWIDS	    |				   |	  1 |	     |	    5 |00:00:00.01 |	   6 |
+|   3 |    BITMAP AND			    |				   |	  1 |	     |	    1 |00:00:00.01 |	   6 |
+|   4 |     BITMAP CONVERSION FROM ROWIDS   |				   |	  1 |	     |	    1 |00:00:00.01 |	   3 |
+|*  5 |      INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID	   |	  1 |	 122 |	    5 |00:00:00.01 |	   3 |
+|   6 |     BITMAP CONVERSION FROM ROWIDS   |				   |	  1 |	     |	    1 |00:00:00.01 |	   3 |
+|*  7 |      INDEX RANGE SCAN		    | IX_RULE_RESULT_SUBMISSION_ID |	  1 |	 122 |	   10 |00:00:00.01 |	   3 |
+------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - access("RUN_ID"=:R)
+   7 - access("SUBMISSION_ID"=:S)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+
+Elapsed: 00:00:00.02
+
+===== Q4c  the same in one statement (insurance_pkg.latest_rule_results)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM rule_result m WHERE m.submission_id = :s))
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 213478412
+
+--------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				    | Name			   | Rows  | Cost (%CPU)| Time	   |
+--------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			    |				   |	52 |   373   (0)| 00:00:01 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED	    | RULE_RESULT		   |	52 |	14   (0)| 00:00:01 |
+|   2 |   BITMAP CONVERSION TO ROWIDS		    |				   |	   |		|	   |
+|   3 |    BITMAP AND				    |				   |	   |		|	   |
+|   4 |     BITMAP CONVERSION FROM ROWIDS	    |				   |	   |		|	   |
+|*  5 |      INDEX RANGE SCAN			    | IX_RULE_RESULT_RUN_ID	   |  2086 |	 1   (0)| 00:00:01 |
+|   6 |       TABLE ACCESS BY INDEX ROWID	    | RULE_RESULT		   |	 1 |	 2   (0)| 00:00:01 |
+|*  7 |        INDEX UNIQUE SCAN		    | SYS_C008892		   |	 1 |	 1   (0)| 00:00:01 |
+|   8 | 	SORT AGGREGATE			    |				   |	 1 |		|	   |
+|   9 | 	 TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		   |  5216 |   357   (0)| 00:00:01 |
+|* 10 | 	  INDEX RANGE SCAN		    | IX_RULE_RESULT_SUBMISSION_ID |  2086 |	 1   (0)| 00:00:01 |
+|  11 |     BITMAP CONVERSION FROM ROWIDS	    |				   |	   |		|	   |
+|* 12 |      INDEX RANGE SCAN			    | IX_RULE_RESULT_SUBMISSION_ID |  2086 |	 1   (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   5 - access("R"."RUN_ID"= (SELECT "L"."RUN_ID" FROM "RULE_RESULT" "L" WHERE "L"."ID"= (SELECT
+	      MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE "M"."SUBMISSION_ID"=TO_NUMBER(:S))))
+   7 - access("L"."ID"= (SELECT MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE
+	      "M"."SUBMISSION_ID"=TO_NUMBER(:S)))
+  10 - access("M"."SUBMISSION_ID"=TO_NUMBER(:S))
+  12 - access("R"."SUBMISSION_ID"=TO_NUMBER(:S))
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	0nzgj15rkk8vu, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* BEFORE 203355305 */ r.* FROM
+rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT
+l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM
+rule_result m WHERE m.submission_id = :s))
+
+Plan hash value: 1303821600
+
+----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				| Name			       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			|			       |      1 |	 |	5 |00:00:00.01 |      12 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	| RULE_RESULT		       |      1 |      1 |	5 |00:00:00.01 |      12 |
+|*  2 |   INDEX RANGE SCAN			| IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |     10 |00:00:00.01 |       3 |
+|   3 |   TABLE ACCESS BY INDEX ROWID		| RULE_RESULT		       |      1 |      1 |	1 |00:00:00.01 |       8 |
+|*  4 |    INDEX UNIQUE SCAN			| SYS_C008892		       |      1 |      1 |	1 |00:00:00.01 |       7 |
+|   5 |     SORT AGGREGATE			|			       |      1 |      1 |	1 |00:00:00.01 |       4 |
+|   6 |      TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		       |      1 |     10 |     10 |00:00:00.01 |       4 |
+|*  7 |       INDEX RANGE SCAN			| IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |     10 |00:00:00.01 |       3 |
+----------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."RUN_ID"=)
+   2 - access("R"."SUBMISSION_ID"=:S)
+   4 - access("L"."ID"=)
+   7 - access("M"."SUBMISSION_ID"=:S)
+
+Note
+-----
+   - dynamic statistics used: dynamic sampling (level=2)
+
+Elapsed: 00:00:00.02
+
+===== Elapsed time (warm cache, random submission per call, all rows fetched)
+Q1     300 calls  total      36 ms   avg     0.119 ms/call   rows/call 20
+Q2     300 calls  total      19 ms   avg     0.065 ms/call   rows/call 0
+Q3	 3 calls  total     960 ms   avg   319.974 ms/call   rows/call 47500
+Q4a    300 calls  total      19 ms   avg     0.063 ms/call   rows/call 1
+Q4b    300 calls  total      22 ms   avg     0.072 ms/call   rows/call 5
+Q4c    300 calls  total      22 ms   avg     0.074 ms/call   rows/call 5
+Elapsed: 00:00:01.45
+== gather statistics (no index change)
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:03.47
+
+TABLE_NAME     NUM_ROWS     BLOCKS LAST_ANALYZED
+------------ ---------- ---------- --------------------
+FIELD		1000000      28328 16-DEC-26
+RULE_RESULT	 500000      11117 16-DEC-26
+SUBMISSION	  50000        874 16-DEC-26
+
+3 rows selected.
+
+Elapsed: 00:00:00.00
+
+################################################################################
+# STAGE: STATS_ONLY
+################################################################################
+
+
+
+Elapsed: 00:00:00.00
+Elapsed: 00:00:00.01
+
+===== Q1  fields of one submission (review page, app/web/main.py:298)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Rows  | Cost (%CPU)| Time     |
+------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	  20 |	   4   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	  20 |	   4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	  20 |	   3   (0)| 00:00:01 |
+------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	d0jp8h8xvdv9h, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM
+field WHERE submission_id = :s AND status <> 'REPLACED'
+
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	    1 |        |     20 |00:00:00.01 |	     4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	    1 |     20 |     20 |00:00:00.01 |	     4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	    1 |     20 |     20 |00:00:00.01 |	     3 |
+------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.01
+
+===== Q2  one fact of one submission (human_field / _supersede_extracted, app/review.py:29)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Rows  | Cost (%CPU)| Time     |
+------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	   1 |	   4   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	   1 |	   4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	  20 |	   3   (0)| 00:00:01 |
+------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("ENTITY_KEY"=:K AND "METHOD"='human' AND "FIELD_NAME"=:N AND "STATUS"='OK')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	5muvaz3m8qmpg, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM
+field WHERE submission_id = :s AND entity_key = :k AND field_name = :n
+AND method = 'human' AND status = 'OK'
+
+Plan hash value: 1652672424
+
+------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	    1 |        |      0 |00:00:00.01 |	     4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		     |	    1 |      1 |      0 |00:00:00.01 |	     4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUBMISSION_ID |	    1 |     20 |     20 |00:00:00.01 |	     3 |
+------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("METHOD"='human' AND "FIELD_NAME"=:N AND "ENTITY_KEY"=:K AND "STATUS"='OK'))
+   2 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.01
+
+===== Q3  company name of every submission (index page, app/web/main.py:186)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 110187660
+
+-------------------------------------------------------------------
+| Id  | Operation	  | Name  | Rows  | Cost (%CPU)| Time	  |
+-------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |	  | 10898 |  7698   (1)| 00:00:01 |
+|*  1 |  TABLE ACCESS FULL| FIELD | 10898 |  7698   (1)| 00:00:01 |
+-------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant'
+	      AND "STATUS"='OK')
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	13qchy00mmvfk, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */
+submission_id, field_value FROM field WHERE entity_key = 'applicant'
+AND field_name = 'business_name' AND status = 'OK'
+
+Plan hash value: 110187660
+
+-------------------------------------------------------------------------------------
+| Id  | Operation	  | Name  | Starts | E-Rows | A-Rows |	 A-Time   | Buffers |
+-------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |	  |	 1 |	    |  47500 |00:00:00.33 |   28191 |
+|*  1 |  TABLE ACCESS FULL| FIELD |	 1 |  47500 |  47500 |00:00:00.33 |   28191 |
+-------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant' AND
+	      "STATUS"='OK'))
+
+Note
+-----
+   - statistics feedback used for this statement
+
+Elapsed: 00:00:00.02
+
+===== Q4a  latest rule result row (db.latest_rule_results, app/db.py:195)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1384424235
+
+---------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Rows  | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |     1 |     5  (20)| 00:00:01 |
+|*  1 |  COUNT STOPKEY			       |			      |       | 	   |	      |
+|   2 |   VIEW				       |			      |    10 |     5  (20)| 00:00:01 |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |    10 |     5  (20)| 00:00:01 |
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |    10 |     4	(0)| 00:00:01 |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |    10 |     3	(0)| 00:00:01 |
+---------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	17tm0sf23vu6x, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM
+rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW
+ONLY
+
+Plan hash value: 1384424235
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|*  1 |  COUNT STOPKEY			       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|   2 |   VIEW				       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |	|	|	   |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |  2048 |  2048 | 2048	(0)|
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |      1 |     10 |     10 |00:00:00.01 |       4 |	|	|	   |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |     10 |00:00:00.01 |       3 |	|	|	   |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Q4b  rows of that run (db.latest_rule_results, app/db.py:199)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM rule_result WHERE submission_id = :s AND run_id = :r
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Rows  | Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	  1 |	  4   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	  1 |	  4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	  5 |	  3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("RUN_ID"=:R)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	4mq9z6rhzuumv, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ * FROM
+rule_result WHERE submission_id = :s AND run_id = :r
+
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-----------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	   1 |	      |      5 |00:00:00.01 |	    4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	   1 |	    1 |      5 |00:00:00.01 |	    4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	   1 |	    5 |      5 |00:00:00.01 |	    3 |
+-----------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=:S)
+   2 - access("RUN_ID"=:R)
+
+Elapsed: 00:00:00.02
+
+===== Q4c  the same in one statement (insurance_pkg.latest_rule_results)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM rule_result m WHERE m.submission_id = :s))
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2520911591
+
+-----------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 			| Rows	| Cost (%CPU)| Time	|
+-----------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |				|     1 |    11   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	 | RULE_RESULT			|     1 |     4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN			 | IX_RULE_RESULT_RUN_ID	|     5 |     3   (0)| 00:00:01 |
+|   3 |    TABLE ACCESS BY INDEX ROWID		 | RULE_RESULT			|     1 |     3   (0)| 00:00:01 |
+|*  4 |     INDEX UNIQUE SCAN			 | SYS_C008892			|     1 |     2   (0)| 00:00:01 |
+|   5 |      SORT AGGREGATE			 |				|     1 |	     |		|
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT			|    10 |     4   (0)| 00:00:01 |
+|*  7 |        INDEX RANGE SCAN 		 | IX_RULE_RESULT_SUBMISSION_ID |    10 |     3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("R"."RUN_ID"= (SELECT "L"."RUN_ID" FROM "RULE_RESULT" "L" WHERE "L"."ID"= (SELECT
+	      MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE "M"."SUBMISSION_ID"=TO_NUMBER(:S))))
+   4 - access("L"."ID"= (SELECT MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE
+	      "M"."SUBMISSION_ID"=TO_NUMBER(:S)))
+   7 - access("M"."SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	26uuqw67f4rak, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* STATS_ONLY 203412531 */ r.*
+FROM rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT
+l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM
+rule_result m WHERE m.submission_id = :s))
+
+Plan hash value: 2520911591
+
+-----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 			| Starts | E-Rows | A-Rows |   A-Time	| Buffers |
+-----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |				|      1 |	  |	 5 |00:00:00.01 |      12 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	 | RULE_RESULT			|      1 |	1 |	 5 |00:00:00.01 |      12 |
+|*  2 |   INDEX RANGE SCAN			 | IX_RULE_RESULT_RUN_ID	|      1 |	5 |	 5 |00:00:00.01 |      11 |
+|   3 |    TABLE ACCESS BY INDEX ROWID		 | RULE_RESULT			|      1 |	1 |	 1 |00:00:00.01 |	8 |
+|*  4 |     INDEX UNIQUE SCAN			 | SYS_C008892			|      1 |	1 |	 1 |00:00:00.01 |	7 |
+|   5 |      SORT AGGREGATE			 |				|      1 |	1 |	 1 |00:00:00.01 |	4 |
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT			|      1 |     10 |	10 |00:00:00.01 |	4 |
+|*  7 |        INDEX RANGE SCAN 		 | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |	10 |00:00:00.01 |	3 |
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=:S)
+   2 - access("R"."RUN_ID"=)
+   4 - access("L"."ID"=)
+   7 - access("M"."SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Elapsed time (warm cache, random submission per call, all rows fetched)
+Q1     300 calls  total      27 ms   avg     0.091 ms/call   rows/call 20
+Q2     300 calls  total      14 ms   avg     0.045 ms/call   rows/call 0
+Q3	 3 calls  total     846 ms   avg   282.155 ms/call   rows/call 47500
+Q4a    300 calls  total      14 ms   avg     0.047 ms/call   rows/call 1
+Q4b    300 calls  total      15 ms   avg     0.049 ms/call   rows/call 5
+Q4c    300 calls  total      19 ms   avg     0.062 ms/call   rows/call 5
+Elapsed: 00:00:01.26
+== change 1: field(submission_id, entity_key, field_name) replaces ix_field_submission_id
+
+Index created.
+
+Elapsed: 00:00:04.65
+
+Index dropped.
+
+Elapsed: 00:00:00.08
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:02.27
+
+################################################################################
+# STAGE: FIELD_COMPOSITE
+################################################################################
+
+
+
+Elapsed: 00:00:00.00
+Elapsed: 00:00:00.01
+
+===== Q1  fields of one submission (review page, app/web/main.py:298)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ * FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |    20 |     5	 (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |    20 |     5	 (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |    20 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	4zy7yzf7vduz8, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ *
+FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |     20 |00:00:00.01 |       4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |     20 |     20 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |     20 |     20 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Q2  one fact of one submission (human_field / _supersede_extracted, app/review.py:29)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ * FROM field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |     1 |     4	 (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |     1 |     4	 (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |     1 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("METHOD"='human' AND "STATUS"='OK')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S) AND "ENTITY_KEY"=:K AND "FIELD_NAME"=:N)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	aqzwgj8t10juy, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ *
+FROM field WHERE submission_id = :s AND entity_key = :k AND field_name
+= :n AND method = 'human' AND status = 'OK'
+
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |	0 |00:00:00.01 |       4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |      1 |	0 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |      1 |	1 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("METHOD"='human' AND "STATUS"='OK'))
+   2 - access("SUBMISSION_ID"=:S AND "ENTITY_KEY"=:K AND "FIELD_NAME"=:N)
+
+Elapsed: 00:00:00.02
+
+===== Q3  company name of every submission (index page, app/web/main.py:186)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 3531896821
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       | 11430 |  6596	 (1)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       | 11430 |  6596	 (1)| 00:00:01 |
+|*  2 |   INDEX SKIP SCAN		    | IX_FIELD_SUB_ENTITY_NAME | 12618 |  5824	 (1)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"='OK')
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name')
+       filter("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant')
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	dhrzj82v370hy, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */
+submission_id, field_value FROM field WHERE entity_key = 'applicant'
+AND field_name = 'business_name' AND status = 'OK'
+
+Plan hash value: 3531896821
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |  47500 |00:00:00.20 |   33892 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |  47500 |  47500 |00:00:00.20 |   33892 |
+|*  2 |   INDEX SKIP SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |  12618 |  50000 |00:00:00.08 |    6071 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"='OK')
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name')
+       filter(("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant'))
+
+Note
+-----
+   - statistics feedback used for this statement
+
+Elapsed: 00:00:00.02
+
+===== Q4a  latest rule result row (db.latest_rule_results, app/db.py:195)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ * FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1384424235
+
+---------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Rows  | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |     1 |     5  (20)| 00:00:01 |
+|*  1 |  COUNT STOPKEY			       |			      |       | 	   |	      |
+|   2 |   VIEW				       |			      |    10 |     5  (20)| 00:00:01 |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |    10 |     5  (20)| 00:00:01 |
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |    10 |     4	(0)| 00:00:01 |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |    10 |     3	(0)| 00:00:01 |
+---------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	0mz4g3sxrdnym, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ *
+FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST
+1 ROW ONLY
+
+Plan hash value: 1384424235
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|*  1 |  COUNT STOPKEY			       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|   2 |   VIEW				       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |	|	|	   |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |  2048 |  2048 | 2048	(0)|
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |      1 |     10 |     10 |00:00:00.01 |       4 |	|	|	   |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |     10 |00:00:00.01 |       3 |	|	|	   |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Q4b  rows of that run (db.latest_rule_results, app/db.py:199)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ * FROM rule_result WHERE submission_id = :s AND run_id = :r
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Rows  | Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	  1 |	  4   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	  1 |	  4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	  5 |	  3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("RUN_ID"=:R)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	6bw63jb052y7n, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ *
+FROM rule_result WHERE submission_id = :s AND run_id = :r
+
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-----------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	   1 |	      |      5 |00:00:00.01 |	    4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	   1 |	    1 |      5 |00:00:00.01 |	    4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	   1 |	    5 |      5 |00:00:00.01 |	    3 |
+-----------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=:S)
+   2 - access("RUN_ID"=:R)
+
+Elapsed: 00:00:00.02
+
+===== Q4c  the same in one statement (insurance_pkg.latest_rule_results)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */ r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM rule_result m WHERE m.submission_id = :s))
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2520911591
+
+-----------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 			| Rows	| Cost (%CPU)| Time	|
+-----------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |				|     1 |    11   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	 | RULE_RESULT			|     1 |     4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN			 | IX_RULE_RESULT_RUN_ID	|     5 |     3   (0)| 00:00:01 |
+|   3 |    TABLE ACCESS BY INDEX ROWID		 | RULE_RESULT			|     1 |     3   (0)| 00:00:01 |
+|*  4 |     INDEX UNIQUE SCAN			 | SYS_C008892			|     1 |     2   (0)| 00:00:01 |
+|   5 |      SORT AGGREGATE			 |				|     1 |	     |		|
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT			|    10 |     4   (0)| 00:00:01 |
+|*  7 |        INDEX RANGE SCAN 		 | IX_RULE_RESULT_SUBMISSION_ID |    10 |     3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("R"."RUN_ID"= (SELECT "L"."RUN_ID" FROM "RULE_RESULT" "L" WHERE "L"."ID"= (SELECT
+	      MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE "M"."SUBMISSION_ID"=TO_NUMBER(:S))))
+   4 - access("L"."ID"= (SELECT MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE
+	      "M"."SUBMISSION_ID"=TO_NUMBER(:S)))
+   7 - access("M"."SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	75bjsqr4h3p5n, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_COMPOSITE 203432623 */
+r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id =
+(SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM
+rule_result m WHERE m.submission_id = :s))
+
+Plan hash value: 2520911591
+
+-----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 			| Starts | E-Rows | A-Rows |   A-Time	| Buffers |
+-----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |				|      1 |	  |	 5 |00:00:00.01 |      12 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	 | RULE_RESULT			|      1 |	1 |	 5 |00:00:00.01 |      12 |
+|*  2 |   INDEX RANGE SCAN			 | IX_RULE_RESULT_RUN_ID	|      1 |	5 |	 5 |00:00:00.01 |      11 |
+|   3 |    TABLE ACCESS BY INDEX ROWID		 | RULE_RESULT			|      1 |	1 |	 1 |00:00:00.01 |	8 |
+|*  4 |     INDEX UNIQUE SCAN			 | SYS_C008892			|      1 |	1 |	 1 |00:00:00.01 |	7 |
+|   5 |      SORT AGGREGATE			 |				|      1 |	1 |	 1 |00:00:00.01 |	4 |
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT			|      1 |     10 |	10 |00:00:00.01 |	4 |
+|*  7 |        INDEX RANGE SCAN 		 | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |	10 |00:00:00.01 |	3 |
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=:S)
+   2 - access("R"."RUN_ID"=)
+   4 - access("L"."ID"=)
+   7 - access("M"."SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.01
+
+===== Elapsed time (warm cache, random submission per call, all rows fetched)
+Q1     300 calls  total      28 ms   avg     0.092 ms/call   rows/call 20
+Q2     300 calls  total      11 ms   avg     0.038 ms/call   rows/call 0
+Q3	 3 calls  total     497 ms   avg   165.638 ms/call   rows/call 47500
+Q4a    300 calls  total      18 ms   avg     0.061 ms/call   rows/call 1
+Q4b    300 calls  total      16 ms   avg     0.054 ms/call   rows/call 5
+Q4c    300 calls  total      23 ms   avg     0.077 ms/call   rows/call 5
+Elapsed: 00:00:00.77
+== change 2: field(entity_key, field_name, status) for the index-page query
+
+Index created.
+
+Elapsed: 00:00:05.55
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:02.45
+
+################################################################################
+# STAGE: FIELD_FACT_INDEX
+################################################################################
+
+
+
+Elapsed: 00:00:00.00
+Elapsed: 00:00:00.00
+
+===== Q1  fields of one submission (review page, app/web/main.py:298)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ * FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |    20 |     5	 (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |    20 |     5	 (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |    20 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+
+SQL Analysis Report (identified by operation id/Query Block Name/Object Alias):
+-------------------------------------------------------------------------------
+
+   1 -	SEL$1 / "FIELD"@"SEL$1"
+	   -  The following columns have predicates which preclude their
+	      use as keys in index range scan. Consider rewriting the
+	      predicates.
+		"STATUS"
+Elapsed: 00:00:00.03
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	38pmz26qusdpv, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ *
+FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |     20 |00:00:00.01 |       4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |     20 |     20 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |     20 |     20 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Q2  one fact of one submission (human_field / _supersede_extracted, app/review.py:29)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ * FROM field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |     1 |     4	 (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |     1 |     4	 (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |     1 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("METHOD"='human' AND "STATUS"='OK')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S) AND "ENTITY_KEY"=:K AND "FIELD_NAME"=:N)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	d2um8fqr6pmk6, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ *
+FROM field WHERE submission_id = :s AND entity_key = :k AND field_name
+= :n AND method = 'human' AND status = 'OK'
+
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |	0 |00:00:00.01 |       4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |      1 |	0 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |      1 |	1 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("METHOD"='human' AND "STATUS"='OK'))
+   2 - access("SUBMISSION_ID"=:S AND "ENTITY_KEY"=:K AND "FIELD_NAME"=:N)
+
+Elapsed: 00:00:00.01
+
+===== Q3  company name of every submission (index page, app/web/main.py:186)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 930751160
+
+---------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name	    | Rows  | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |		    | 11448 |  2766   (1)| 00:00:01 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD	    | 11448 |  2766   (1)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_FACT | 11448 |	 67   (0)| 00:00:01 |
+---------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name' AND
+	      "STATUS"='OK')
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	36uyvsnjsk2x9, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */
+submission_id, field_value FROM field WHERE entity_key = 'applicant'
+AND field_name = 'business_name' AND status = 'OK'
+
+Plan hash value: 3531896821
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |  47500 |00:00:00.19 |   33892 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |  47500 |  47500 |00:00:00.19 |   33892 |
+|*  2 |   INDEX SKIP SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |  12638 |  50000 |00:00:00.07 |    6071 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"='OK')
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name')
+       filter(("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant'))
+
+Note
+-----
+   - statistics feedback used for this statement
+
+Elapsed: 00:00:00.02
+
+===== Q4a  latest rule result row (db.latest_rule_results, app/db.py:195)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ * FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1384424235
+
+---------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Rows  | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |     1 |     5  (20)| 00:00:01 |
+|*  1 |  COUNT STOPKEY			       |			      |       | 	   |	      |
+|   2 |   VIEW				       |			      |    10 |     5  (20)| 00:00:01 |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |    10 |     5  (20)| 00:00:01 |
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |    10 |     4	(0)| 00:00:01 |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |    10 |     3	(0)| 00:00:01 |
+---------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	696769bmmuuty, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ *
+FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST
+1 ROW ONLY
+
+Plan hash value: 1384424235
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			       | Name			      | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|*  1 |  COUNT STOPKEY			       |			      |      1 |	|      1 |00:00:00.01 |       4 |	|	|	   |
+|   2 |   VIEW				       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |	|	|	   |
+|*  3 |    SORT ORDER BY STOPKEY	       |			      |      1 |     10 |      1 |00:00:00.01 |       4 |  2048 |  2048 | 2048	(0)|
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT		      |      1 |     10 |     10 |00:00:00.01 |       4 |	|	|	   |
+|*  5 |      INDEX RANGE SCAN		       | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |     10 |00:00:00.01 |       3 |	|	|	   |
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   3 - filter(ROWNUM<=1)
+   5 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Q4b  rows of that run (db.latest_rule_results, app/db.py:199)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ * FROM rule_result WHERE submission_id = :s AND run_id = :r
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Rows  | Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	  1 |	  4   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	  1 |	  4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	  5 |	  3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("RUN_ID"=:R)
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	6n6b5y0k1z2zt, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ *
+FROM rule_result WHERE submission_id = :s AND run_id = :r
+
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-----------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	   1 |	      |      5 |00:00:00.01 |	    4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	   1 |	    1 |      5 |00:00:00.01 |	    4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	   1 |	    5 |      5 |00:00:00.01 |	    3 |
+-----------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=:S)
+   2 - access("RUN_ID"=:R)
+
+Elapsed: 00:00:00.02
+
+===== Q4c  the same in one statement (insurance_pkg.latest_rule_results)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */ r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM rule_result m WHERE m.submission_id = :s))
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2520911591
+
+-----------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 			| Rows	| Cost (%CPU)| Time	|
+-----------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |				|     1 |    11   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	 | RULE_RESULT			|     1 |     4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN			 | IX_RULE_RESULT_RUN_ID	|     5 |     3   (0)| 00:00:01 |
+|   3 |    TABLE ACCESS BY INDEX ROWID		 | RULE_RESULT			|     1 |     3   (0)| 00:00:01 |
+|*  4 |     INDEX UNIQUE SCAN			 | SYS_C008892			|     1 |     2   (0)| 00:00:01 |
+|   5 |      SORT AGGREGATE			 |				|     1 |	     |		|
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT			|    10 |     4   (0)| 00:00:01 |
+|*  7 |        INDEX RANGE SCAN 		 | IX_RULE_RESULT_SUBMISSION_ID |    10 |     3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("R"."RUN_ID"= (SELECT "L"."RUN_ID" FROM "RULE_RESULT" "L" WHERE "L"."ID"= (SELECT
+	      MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE "M"."SUBMISSION_ID"=TO_NUMBER(:S))))
+   4 - access("L"."ID"= (SELECT MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE
+	      "M"."SUBMISSION_ID"=TO_NUMBER(:S)))
+   7 - access("M"."SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	c7urmp4qygyxh, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* FIELD_FACT_INDEX 203452964 */
+r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id =
+(SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM
+rule_result m WHERE m.submission_id = :s))
+
+Plan hash value: 2520911591
+
+-----------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				 | Name 			| Starts | E-Rows | A-Rows |   A-Time	| Buffers |
+-----------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			 |				|      1 |	  |	 5 |00:00:00.01 |      12 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED	 | RULE_RESULT			|      1 |	1 |	 5 |00:00:00.01 |      12 |
+|*  2 |   INDEX RANGE SCAN			 | IX_RULE_RESULT_RUN_ID	|      1 |	5 |	 5 |00:00:00.01 |      11 |
+|   3 |    TABLE ACCESS BY INDEX ROWID		 | RULE_RESULT			|      1 |	1 |	 1 |00:00:00.01 |	8 |
+|*  4 |     INDEX UNIQUE SCAN			 | SYS_C008892			|      1 |	1 |	 1 |00:00:00.01 |	7 |
+|   5 |      SORT AGGREGATE			 |				|      1 |	1 |	 1 |00:00:00.01 |	4 |
+|   6 |       TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT			|      1 |     10 |	10 |00:00:00.01 |	4 |
+|*  7 |        INDEX RANGE SCAN 		 | IX_RULE_RESULT_SUBMISSION_ID |      1 |     10 |	10 |00:00:00.01 |	3 |
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=:S)
+   2 - access("R"."RUN_ID"=)
+   4 - access("L"."ID"=)
+   7 - access("M"."SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Elapsed time (warm cache, random submission per call, all rows fetched)
+Q1     300 calls  total      29 ms   avg     0.097 ms/call   rows/call 20
+Q2     300 calls  total      12 ms   avg     0.041 ms/call   rows/call 0
+Q3	 3 calls  total     395 ms   avg   131.732 ms/call   rows/call 47500
+Q4a    300 calls  total      15 ms   avg     0.050 ms/call   rows/call 1
+Q4b    300 calls  total      15 ms   avg     0.049 ms/call   rows/call 5
+Q4c    300 calls  total      19 ms   avg     0.064 ms/call   rows/call 5
+Elapsed: 00:00:00.60
+== change 3: rule_result(submission_id, id) replaces ix_rule_result_submission_id
+
+Index created.
+
+Elapsed: 00:00:01.37
+
+Index dropped.
+
+Elapsed: 00:00:00.06
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:01.04
+
+################################################################################
+# STAGE: RULE_RESULT_COMPOSITE
+################################################################################
+
+
+
+Elapsed: 00:00:00.00
+Elapsed: 00:00:00.00
+
+===== Q1  fields of one submission (review page, app/web/main.py:298)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438 */ * FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |    20 |     5	 (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |    20 |     5	 (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |    20 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+
+SQL Analysis Report (identified by operation id/Query Block Name/Object Alias):
+-------------------------------------------------------------------------------
+
+   1 -	SEL$1 / "FIELD"@"SEL$1"
+	   -  The following columns have predicates which preclude their
+	      use as keys in index range scan. Consider rewriting the
+	      predicates.
+		"STATUS"
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	08f6kad1sqg7r, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438
+*/ * FROM field WHERE submission_id = :s AND status <> 'REPLACED'
+
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |     20 |00:00:00.01 |       4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |     20 |     20 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |     20 |     20 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"<>'REPLACED')
+   2 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Q2  one fact of one submission (human_field / _supersede_extracted, app/review.py:29)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438 */ * FROM field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Rows  | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |     1 |     4	 (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |     1 |     4	 (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |     1 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("METHOD"='human' AND "STATUS"='OK')
+   2 - access("SUBMISSION_ID"=TO_NUMBER(:S) AND "ENTITY_KEY"=:K AND "FIELD_NAME"=:N)
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	0vzmrnsym9qbw, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438
+*/ * FROM field WHERE submission_id = :s AND entity_key = :k AND
+field_name = :n AND method = 'human' AND status = 'OK'
+
+Plan hash value: 2731593938
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |	0 |00:00:00.01 |       4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |      1 |	0 |00:00:00.01 |       4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |      1 |	1 |00:00:00.01 |       3 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(("METHOD"='human' AND "STATUS"='OK'))
+   2 - access("SUBMISSION_ID"=:S AND "ENTITY_KEY"=:K AND "FIELD_NAME"=:N)
+
+Elapsed: 00:00:00.01
+
+===== Q3  company name of every submission (index page, app/web/main.py:186)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438 */ submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 930751160
+
+---------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name	    | Rows  | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |		    | 11448 |  2766   (1)| 00:00:01 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD	    | 11448 |  2766   (1)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_FACT | 11448 |	 67   (0)| 00:00:01 |
+---------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name' AND
+	      "STATUS"='OK')
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	dwjn1z534zjsx, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438
+*/ submission_id, field_value FROM field WHERE entity_key = 'applicant'
+AND field_name = 'business_name' AND status = 'OK'
+
+Plan hash value: 3531896821
+
+--------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+--------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			       |      1 |	 |  47500 |00:00:00.17 |   33892 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD		       |      1 |  47500 |  47500 |00:00:00.17 |   33892 |
+|*  2 |   INDEX SKIP SCAN		    | IX_FIELD_SUB_ENTITY_NAME |      1 |  12638 |  50000 |00:00:00.07 |    6071 |
+--------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("STATUS"='OK')
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name')
+       filter(("FIELD_NAME"='business_name' AND "ENTITY_KEY"='applicant'))
+
+Note
+-----
+   - statistics feedback used for this statement
+
+Elapsed: 00:00:00.02
+
+===== Q4a  latest rule result row (db.latest_rule_results, app/db.py:195)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438 */ * FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 3360775907
+
+------------------------------------------------------------------------------------------------
+| Id  | Operation		       | Name		       | Rows  | Cost (%CPU)| Time     |
+------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	       |		       |     1 |     4	 (0)| 00:00:01 |
+|*  1 |  COUNT STOPKEY		       |		       |       |	    |	       |
+|   2 |   VIEW			       |		       |     2 |     4	 (0)| 00:00:01 |
+|   3 |    TABLE ACCESS BY INDEX ROWID | RULE_RESULT	       |    10 |     4	 (0)| 00:00:01 |
+|*  4 |     INDEX RANGE SCAN DESCENDING| IX_RULE_RESULT_SUB_ID |     2 |     3	 (0)| 00:00:01 |
+------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   4 - access("SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	a6n7vhjyn73p7, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438
+*/ * FROM rule_result WHERE submission_id = :s ORDER BY id DESC FETCH
+FIRST 1 ROW ONLY
+
+Plan hash value: 3360775907
+
+------------------------------------------------------------------------------------------------------------------
+| Id  | Operation		       | Name		       | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	       |		       |      1 |	 |	1 |00:00:00.01 |       4 |
+|*  1 |  COUNT STOPKEY		       |		       |      1 |	 |	1 |00:00:00.01 |       4 |
+|   2 |   VIEW			       |		       |      1 |      2 |	1 |00:00:00.01 |       4 |
+|   3 |    TABLE ACCESS BY INDEX ROWID | RULE_RESULT	       |      1 |     10 |	1 |00:00:00.01 |       4 |
+|*  4 |     INDEX RANGE SCAN DESCENDING| IX_RULE_RESULT_SUB_ID |      1 |      2 |	1 |00:00:00.01 |       3 |
+------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=1)
+   4 - access("SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.01
+
+===== Q4b  rows of that run (db.latest_rule_results, app/db.py:199)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438 */ * FROM rule_result WHERE submission_id = :s AND run_id = :r
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Rows  | Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	  1 |	  4   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	  1 |	  4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	  5 |	  3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("RUN_ID"=:R)
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	d8n9qh7aa3ahs, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438
+*/ * FROM rule_result WHERE submission_id = :s AND run_id = :r
+
+Plan hash value: 2249570202
+
+-----------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-----------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	   1 |	      |      5 |00:00:00.01 |	    4 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	   1 |	    1 |      5 |00:00:00.01 |	    4 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	   1 |	    5 |      5 |00:00:00.01 |	    3 |
+-----------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("SUBMISSION_ID"=:S)
+   2 - access("RUN_ID"=:R)
+
+Elapsed: 00:00:00.02
+
+===== Q4c  the same in one statement (insurance_pkg.latest_rule_results)
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438 */ r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id = (SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM rule_result m WHERE m.submission_id = :s))
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2028536048
+
+-----------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Rows  | Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	  1 |	 10   (0)| 00:00:01 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	  1 |	  4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	  5 |	  3   (0)| 00:00:01 |
+|   3 |    TABLE ACCESS BY INDEX ROWID	    | RULE_RESULT	    |	  1 |	  3   (0)| 00:00:01 |
+|*  4 |     INDEX UNIQUE SCAN		    | SYS_C008892	    |	  1 |	  2   (0)| 00:00:01 |
+|   5 |      SORT AGGREGATE		    |			    |	  1 |		 |	    |
+|   6 |       FIRST ROW 		    |			    |	  1 |	  3   (0)| 00:00:01 |
+|*  7 |        INDEX RANGE SCAN (MIN/MAX)   | IX_RULE_RESULT_SUB_ID |	  1 |	  3   (0)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=TO_NUMBER(:S))
+   2 - access("R"."RUN_ID"= (SELECT "L"."RUN_ID" FROM "RULE_RESULT" "L" WHERE "L"."ID"=
+	      (SELECT MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE "M"."SUBMISSION_ID"=TO_NUMBER(:S))))
+   4 - access("L"."ID"= (SELECT MAX("M"."ID") FROM "RULE_RESULT" "M" WHERE
+	      "M"."SUBMISSION_ID"=TO_NUMBER(:S)))
+   7 - access("M"."SUBMISSION_ID"=TO_NUMBER(:S))
+Elapsed: 00:00:00.02
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	8km5fu6jv979f, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ /* RULE_RESULT_COMPOSITE 203507438
+*/ r.* FROM rule_result r WHERE r.submission_id = :s AND r.run_id =
+(SELECT l.run_id FROM rule_result l WHERE l.id = (SELECT MAX(m.id) FROM
+rule_result m WHERE m.submission_id = :s))
+
+Plan hash value: 2028536048
+
+-----------------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-----------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			    |	   1 |	      |      5 |00:00:00.01 |	   11 |
+|*  1 |  TABLE ACCESS BY INDEX ROWID BATCHED| RULE_RESULT	    |	   1 |	    1 |      5 |00:00:00.01 |	   11 |
+|*  2 |   INDEX RANGE SCAN		    | IX_RULE_RESULT_RUN_ID |	   1 |	    5 |      5 |00:00:00.01 |	   10 |
+|   3 |    TABLE ACCESS BY INDEX ROWID	    | RULE_RESULT	    |	   1 |	    1 |      1 |00:00:00.01 |	    7 |
+|*  4 |     INDEX UNIQUE SCAN		    | SYS_C008892	    |	   1 |	    1 |      1 |00:00:00.01 |	    6 |
+|   5 |      SORT AGGREGATE		    |			    |	   1 |	    1 |      1 |00:00:00.01 |	    3 |
+|   6 |       FIRST ROW 		    |			    |	   1 |	    1 |      1 |00:00:00.01 |	    3 |
+|*  7 |        INDEX RANGE SCAN (MIN/MAX)   | IX_RULE_RESULT_SUB_ID |	   1 |	    1 |      1 |00:00:00.01 |	    3 |
+-----------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("R"."SUBMISSION_ID"=:S)
+   2 - access("R"."RUN_ID"=)
+   4 - access("L"."ID"=)
+   7 - access("M"."SUBMISSION_ID"=:S)
+
+Elapsed: 00:00:00.02
+
+===== Elapsed time (warm cache, random submission per call, all rows fetched)
+Q1     300 calls  total      38 ms   avg     0.128 ms/call   rows/call 20
+Q2     300 calls  total      12 ms   avg     0.041 ms/call   rows/call 0
+Q3	 3 calls  total     399 ms   avg   133.133 ms/call   rows/call 47500
+Q4a    300 calls  total      12 ms   avg     0.039 ms/call   rows/call 1
+Q4b    300 calls  total      16 ms   avg     0.054 ms/call   rows/call 5
+Q4c    300 calls  total      20 ms   avg     0.068 ms/call   rows/call 5
+Elapsed: 00:00:00.62
+== Q3 forced onto ix_field_fact: did the optimizer pass up a faster plan?
+Elapsed: 00:00:00.00
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 930751160
+
+---------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name	    | Rows  | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |		    | 11448 |  2766   (1)| 00:00:01 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD	    | 11448 |  2766   (1)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_FACT | 11448 |	 67   (0)| 00:00:01 |
+---------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name' AND
+	      "STATUS"='OK')
+Elapsed: 00:00:00.03
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	4x0n94ss61k57, child number 0
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS INDEX(field ix_field_fact) */
+submission_id, field_value FROM field WHERE entity_key = 'applicant'
+AND field_name = 'business_name' AND status = 'OK'
+
+Plan hash value: 930751160
+
+---------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name	    | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+---------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |		    |	   1 |	      |  47500 |00:00:00.11 |	27900 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| FIELD	    |	   1 |	11448 |  47500 |00:00:00.11 |	27900 |
+|*  2 |   INDEX RANGE SCAN		    | IX_FIELD_FACT |	   1 |	11448 |  47500 |00:00:00.01 |	  350 |
+---------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("ENTITY_KEY"='applicant' AND "FIELD_NAME"='business_name' AND "STATUS"='OK')
+
+Elapsed: 00:00:00.02
+Q3 forced to ix_field_fact: 3 calls total 267 ms   avg 89.1 ms/call
+Elapsed: 00:00:00.36
+== the optimizer does not choose ix_field_fact on its own (see the plans above): drop it, an unused index only costs writes
+Elapsed: 00:00:00.14
+== final index list and segment sizes
+
+TABLE_NAME   INDEX_NAME 		      COLS
+------------ -------------------------------- ------------------------------------------------
+FIELD	     IX_FIELD_SUB_ENTITY_NAME	      SUBMISSION_ID, ENTITY_KEY, FIELD_NAME
+FIELD	     SYS_C008867		      ID
+RULE_RESULT  IX_RULE_RESULT_RUN_ID	      RUN_ID
+RULE_RESULT  IX_RULE_RESULT_SUB_ID	      SUBMISSION_ID, ID
+RULE_RESULT  SYS_C008892		      ID
+Elapsed: 00:00:00.02
+
+SEGMENT_NAME																 MB
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+FIELD																	223
+IX_FIELD_SUB_ENTITY_NAME														 46
+IX_RULE_RESULT_RUN_ID															 23
+IX_RULE_RESULT_SUB_ID															 13
+RULE_RESULT																 88
+Elapsed: 00:00:00.00
+RUN_DONE
