@@ -164,13 +164,43 @@ without it (0.609 against 0.349 ms). `field` now has the primary key, `ix_field_
 FIELD_COMPOSITE stage (that is the record of the earlier measurement), so run `06_q3_options.sql` after it to get back to
 the final state.
 
+### The paginated page query run on Oracle (`06_page_check.sql`, output in `06_page_check_output.txt`)
+
+The statements are the ones SQLAlchemy's Oracle dialect renders for `index` (`literal_binds`), run in `sqlplus` against the
+50,000 tuning submissions plus 23 scratch ones (deleted afterwards) so the last page is a short one: 50,023 rows, 1,001 pages.
+Two columns are renamed from the ORM text because the Oracle schema had to avoid reserved words: `field.name` is
+`field_name` and `field.value` is `field_value`. So the app's ORM cannot run unchanged against this schema; the
+statements here are the generated SQL with those two names substituted. The IN list holds the ids of the page being drawn.
+
+| Page | Page query rows | Company-name rows | Open-conflict rows | Elapsed as reported by sqlplus (page / names) |
+|---|---|---|---|---|
+| 1 (offset 0) | 50 | 25 | 0 | 0.01 s / 0.01 s |
+| 501 (offset 25,000) | 50 | 47 | 0 | 0.07 s / 0.01 s |
+| 1001 (offset 50,000), last | 23 | 22 | 0 | 0.08 s / 0.00 s |
+
+- The header count query returned 50,023, an independent `COUNT(*)` returned 50,023, so "page X of 1001" is right
+  (`CEIL(50023 / 50)`), and the last page holds 23 = 50,023 - 1,000 x 50, as returned.
+- Page 1 has only 25 names because the 23 newest rows are the scratch submissions, which have no fields; the other
+  rows are 27 tuning submissions, and the 2 missing names are consistent with superseded `business_name` rows (about 5% are). I did not recount them.
+- The timings are sqlplus's own elapsed time including printing the rows, not buffer-level measurements.
+- There are no `conflict` rows in this data, so that statement ran but returned nothing; its execution is verified, not its result.
+
 **Verified (run):** every number above, on Oracle Free 23ai in Docker; `pytest tests` 122 passed (SQLite); the SQLAlchemy
-statements for the page compile to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle
+statements for the page (also executed on Oracle, see above) compile to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle
 dialect, with no hints.
-**Not verified:** the new page query on a running PostgreSQL or through SQLAlchemy against Oracle (only compiled, not
-executed); anything on a real 19c instance; HTML rendering and network time (the measurements stop at the database);
-the conflict-count query (no `conflict` rows were loaded); behaviour with other data shapes. The app's own PostgreSQL
-model has the same unindexed `field.overrides_field_id`; I did not change `app/db.py`.
+**Not verified:** the new page query on a running PostgreSQL, or through SQLAlchemy itself against Oracle (the generated SQL was run by hand in sqlplus with two column names changed); anything on a real 19c instance; HTML rendering and network time (the measurements stop at the database);
+the conflict-count query's results (it ran, but no `conflict` rows were loaded); behaviour with other data shapes.
+
+**PostgreSQL foreign-key index.** `app/db.py` now declares `ix_field_overrides_field_id` on `field.overrides_field_id`, so new
+databases get it from `create_all`. The app has no migration mechanism (`init_db` is `Base.metadata.create_all`, which
+does not add indexes to existing tables), so for an existing database run by hand:
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_field_overrides_field_id ON field (overrides_field_id);
+```
+
+(`CONCURRENTLY` cannot run inside a transaction block.) I ran the Python tests (122 passed, SQLite) but did not run this
+statement on a PostgreSQL server.
 
 ## Deleting `field` rows: the unindexed self-referencing FK (isolated)
 
