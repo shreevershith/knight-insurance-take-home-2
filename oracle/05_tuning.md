@@ -185,6 +185,21 @@ statements here are the generated SQL with those two names substituted. The IN l
 - The timings are sqlplus's own elapsed time including printing the rows, not buffer-level measurements.
 - There are no `conflict` rows in this data, so that statement ran but returned nothing; its execution is verified, not its result.
 
+### Page ordering is deterministic
+
+The page query orders by `submission.id DESC` only. `id` is the primary key, so it is already unique and is its own
+tie-breaker; I changed no code. Checks that ran:
+
+- `tests/test_index_page.py::test_walking_every_page_shows_each_submission_exactly_once` (SQLite): 167 submissions with the same
+  `received_at`, sender, subject and status, every page fetched through the real route, no id twice, none missing, newest
+  first. To check the test can fail, I temporarily ordered by `received_at` (not unique) instead: it failed, and I restored
+  the code.
+- `06_page_walk.sql` (Oracle, `06_page_walk_output.txt`): all 1,001 pages of the OFFSET/FETCH statement over 50,023
+  submissions (23 scratch ones identical in sender, subject, status and `received_at`): 50,023 rows returned, 50,023
+  distinct ids, 0 duplicates, 0 missing, 0 out of order. 5.5 s for the walk including the 1,001 statements.
+  This is an Oracle script, not the pytest test: the test cannot run against this Oracle schema because the ORM's
+  `field.name`/`field.value` columns are `field_name`/`field_value` there, and there is no Oracle driver in the app's environment.
+
 **Verified (run):** every number above, on Oracle Free 23ai in Docker; `pytest tests` 122 passed (SQLite); the SQLAlchemy
 statements for the page (also executed on Oracle, see above) compile to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle
 dialect, with no hints.
