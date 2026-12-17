@@ -1,8 +1,9 @@
 # 05 Tuning the app's hot queries on Oracle
 
-Everything below was run on Oracle Free (Docker, `FREEPDB1`, user `insurance`) with `05_tuning.sql`. The full console
-output, every plan and every timing, is in `05_tuning_output.txt`. The container is throttled by Oracle Free
-(2 CPUs, 2 GB), so absolute times mean little; the plans and buffer counts are the reliable part.
+Everything below was run on Oracle Free 23ai (Docker, `FREEPDB1`, user `insurance`) with the `05_*` and `06_*` scripts in
+this folder. **Nothing was run on a real 19c instance.** The index-stage output (every plan and timing) is in
+`05_tuning_output.txt`; each later section names its own script and output file. It is a small throttled container, so
+absolute times mean little; the plans and buffer counts are the more reliable part.
 
 ## Data
 
@@ -20,7 +21,7 @@ submission order. The numbers below are from the reloaded data only.
 |---|---|---|
 | Q1 | `field WHERE submission_id = :s AND status <> 'REPLACED'` | review page, `app/web/main.py:298` |
 | Q2 | `field WHERE submission_id = :s AND entity_key = :k AND field_name = :n AND method = 'human' AND status = 'OK'` | `app/review.py:29` (human_field, override) |
-| Q3 | `SELECT submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'` | index page, `app/web/main.py:186` (no submission filter: one row per submission, 47,500 rows) |
+| Q3 | `SELECT submission_id, field_value FROM field WHERE entity_key = 'applicant' AND field_name = 'business_name' AND status = 'OK'` | index page, `app/web/main.py:186` (no submission filter: one row per submission, 47,500 rows); no longer issued, see "Q3 at the query level" |
 | Q4a | `rule_result WHERE submission_id = :s ORDER BY id DESC FETCH FIRST 1 ROW ONLY` | `app/db.py:195` |
 | Q4b | `rule_result WHERE submission_id = :s AND run_id = :r` | `app/db.py:199` |
 | Q4c | the same in one statement | `insurance_pkg.latest_rule_results` |
@@ -90,14 +91,13 @@ PostgreSQL; a hint would be Oracle-only). The script therefore drops `ix_field_f
 optimizer, it would only cost writes and 20 MB.
 
 **A caveat for Q3:** it returns 47,500 rows including a CLOB column, so part of every call is moving rows to the
-client (I did not measure that split). The larger fix is in the app, not the database: the index page needs the
-company name of the submissions it shows, not of all 50,000. That was out of scope here.
+client (I did not measure that split). The fix turned out to be in the app, not the database: see "Q3 at the query level" below.
 
 **Q4a (latest rule row): the change that did what the theory says.** `rule_result(submission_id, id)` turns
 `SORT ORDER BY STOPKEY` over 10 rows into `INDEX RANGE SCAN DESCENDING` with a stop key (Q4a plan: 6 operations ->
 4; buffers 4 -> 4; E-Rows 10 -> 2). Time 0.047-0.063 -> 0.039 ms, within noise. For Q4c the same index lets
 `SELECT MAX(id)` use `INDEX RANGE SCAN (MIN/MAX)` (visible in the final plan, `FIRST ROW`, 3 buffers instead of a 10-row
-scan). At 10 rows per submission none of this matters in practice; at 10,000 rule rows per submission it would.
+scan). At 10 rows per submission none of this matters in practice; I did not test larger per-submission row counts.
 
 ## Net result (of the index-level stage; Q3 and the composite index are superseded, see the next section)
 
@@ -106,8 +106,8 @@ scan). At 10 rows per submission none of this matters in practice; at 10,000 rul
 - Not worth having: `field(entity_key, field_name, status)`, unless Q3 is hinted or its row estimate is fixed. It
   is dropped by the script.
 - Statistics: no plan change here, but without them the optimizer sampled every parse. Gather them after bulk loads.
-- Unverified: how any of this behaves on a real 19c instance, with the real app's queries (SQLAlchemy would emit
-  `FETCH FIRST`/`OFFSET` differently on Oracle), or with other submission sizes.
+- Unverified: how any of this behaves on a real 19c instance, or with other submission sizes. The app's own SQLAlchemy
+  queries were not what ran here (see the verified / not verified lists at the end of the page-query sections).
 
 ## Q3 at the query level (`06_q3_options.sql`, `06_bench.sql`, `06_bench_b.sql`, `06_plans.sql`)
 
@@ -143,10 +143,10 @@ What these numbers say:
 - A is faster than B and than the baseline: about 1.3-1.9 ms against 82 ms (B) and 381-499 ms (baseline) per page. That is
   roughly 43x faster than B and 200-290x faster than the baseline, server side only.
 - B removes Q3's cost but not the cost of reading 50,000 submission rows, and it adds a column that every place that writes,
-  supersedes or overrides a `business_name` has to keep in sync (reasoned from the code, not measured), plus a migration
-  on PostgreSQL. A needs neither.
+  supersedes or overrides a `business_name` has to keep in sync, plus a migration on PostgreSQL (both reasoned from the
+  code, not measured). A needs neither.
 - A's cost grows with the page number because of `OFFSET` (page 500 is 16 ms, 1,642 buffers, mostly walking the primary key).
-  Still far below the baseline. Keyset paging (`WHERE id < :last_id`) would remove that; not done, nobody pages that deep.
+  Still far below the baseline. Keyset paging (`WHERE id < :last_id`) would avoid the offset walk; I did not try it.
 - The buffer counts for baseline Q3 here are larger than the 28,192-33,892 in the stages above because this loop fetches the
   CLOB into a PL/SQL variable and counts LOB reads. Use them for the comparison within this table, not against the earlier
   ones. The plan for the baseline Q3 with the original index was not captured in this run.
@@ -200,11 +200,22 @@ tie-breaker; I changed no code. Checks that ran:
   This is an Oracle script, not the pytest test: the test cannot run against this Oracle schema because the ORM's
   `field.name`/`field.value` columns are `field_name`/`field_value` there, and there is no Oracle driver in the app's environment.
 
-**Verified (run):** every number above, on Oracle Free 23ai in Docker; `pytest tests` 122 passed (SQLite); the SQLAlchemy
-statements for the page (also executed on Oracle, see above) compile to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle
-dialect, with no hints.
-**Not verified:** the new page query on a running PostgreSQL, or through SQLAlchemy itself against Oracle (the generated SQL was run by hand in sqlplus with two column names changed); anything on a real 19c instance; HTML rendering and network time (the measurements stop at the database);
-the conflict-count query's results (it ran, but no `conflict` rows were loaded); behaviour with other data shapes.
+**Verified (run):**
+- the delete test with and without the foreign-key index (`05_delete_test.sql`, and `05_load.sql` with the constraint enabled);
+- the paginated page queries on the Oracle container: pages 1, 501 and 1001, header count 50,023 (`06_page_check.sql`);
+- an Oracle walk of all 1,001 pages: 0 duplicates, 0 missing, 0 out of order (`06_page_walk.sql`);
+- the SQLite page-walk test, through the real route;
+- `oracle/03_smoke_test.sql`: 53 passed, 0 failed (re-run after each commit);
+- the Python tests: 123 passed (SQLite);
+- the page's SQLAlchemy statements compile, with no hints, to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle dialect;
+- all timings and buffer counts in the tables above, on Oracle Free 23ai in Docker.
+
+**Not verified:**
+- a real 19c instance;
+- the page query through SQLAlchemy on a live PostgreSQL or Oracle (the Oracle statements were the generated SQL run by hand in sqlplus, with `field.name`/`field.value` renamed to `field_name`/`field_value`);
+- HTML rendering and network time (the Oracle measurements stop at the database);
+- the result of the open-conflict count (the statement ran on Oracle, but no `conflict` rows were loaded);
+- behaviour with other data shapes.
 
 **PostgreSQL foreign-key index.** `app/db.py` now declares `ix_field_overrides_field_id` on `field.overrides_field_id`, so new
 databases get it from `create_all`. The app has no migration mechanism (`init_db` is `Base.metadata.create_all`, which
@@ -214,7 +225,7 @@ does not add indexes to existing tables), so for an existing database run by han
 CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_field_overrides_field_id ON field (overrides_field_id);
 ```
 
-(`CONCURRENTLY` cannot run inside a transaction block.) I ran the Python tests (122 passed, SQLite) but did not run this
+(`CONCURRENTLY` cannot run inside a transaction block.) I ran the Python tests (SQLite) after the model change but did not run this
 statement on a PostgreSQL server.
 
 ## Deleting `field` rows: the unindexed self-referencing FK (isolated)
