@@ -83,7 +83,7 @@
 </div>
 
 <section>
-  <div class="sec-hd"><h2>Recent submissions</h2><span class="aside">{{ subs|length }} received</span></div>
+  <div class="sec-hd"><h2>Recent submissions</h2><span class="aside">{{ total }} received{% if pages > 1 %} · page {{ page }} of {{ pages }}{% endif %}</span></div>
   {% if subs %}<ul class="subs">
     {% for s in subs %}<li {% if s.status in ('RECEIVED', 'PROCESSING') %}data-live="{{ s.id }}"{% endif %}>
       <div style="min-width:0"><a class="nm" href="/submissions/{{ s.id }}">{{ companies.get(s.id) or s.subject }}</a>
@@ -96,7 +96,10 @@
         {% if open_counts.get(s.id) %}<span class="small muted">· {{ open_counts[s.id] }} open conflict{{ "s" if open_counts[s.id] != 1 }}</span>{% endif %}
       </div>
     </li>{% endfor %}
-  </ul>{% else %}<p class="muted">Nothing yet. Process a submission and it appears here.</p>{% endif %}
+  </ul>
+  {% if pages > 1 %}<p class="small muted" style="margin-top:14px">
+    {% if page > 1 %}<a href="/?page={{ page - 1 }}">‹ Newer</a>{% endif %}{% if page > 1 and page < pages %} · {% endif %}{% if page < pages %}<a href="/?page={{ page + 1 }}">Older ›</a>{% endif %}</p>{% endif %}
+  {% else %}<p class="muted">Nothing yet. Process a submission and it appears here.</p>{% endif %}
 </section>
 {% endblock %}
 

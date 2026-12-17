@@ -99,7 +99,7 @@ company name of the submissions it shows, not of all 50,000. That was out of sco
 `SELECT MAX(id)` use `INDEX RANGE SCAN (MIN/MAX)` (visible in the final plan, `FIRST ROW`, 3 buffers instead of a 10-row
 scan). At 10 rows per submission none of this matters in practice; at 10,000 rule rows per submission it would.
 
-## Net result
+## Net result (of the index-level stage; Q3 and the composite index are superseded, see the next section)
 
 - Worth having: `field(submission_id, entity_key, field_name)` (Q2 and Q3, replaces the single-column index) and
   `rule_result(submission_id, id)` (Q4a, Q4c, replaces the single-column index).
@@ -108,6 +108,69 @@ scan). At 10 rows per submission none of this matters in practice; at 10,000 rul
 - Statistics: no plan change here, but without them the optimizer sampled every parse. Gather them after bulk loads.
 - Unverified: how any of this behaves on a real 19c instance, with the real app's queries (SQLAlchemy would emit
   `FETCH FIRST`/`OFFSET` differently on Oracle), or with other submission sizes.
+
+## Q3 at the query level (`06_q3_options.sql`, `06_bench.sql`, `06_bench_b.sql`, `06_plans.sql`)
+
+The index page needed one company name per submission and loaded all 50,000 submissions plus Q3 (47,500 rows) to draw
+them. Two ways to remove that, measured on the same 50,000-submission data (output: `06_q3_options_output.txt`,
+`06_plans_output.txt`):
+
+- **A, paginate.** 50 submissions per page (`ORDER BY id DESC OFFSET .. FETCH FIRST 50 ROWS ONLY`; SQLAlchemy
+  `.offset().limit()` renders `LIMIT/OFFSET` on PostgreSQL and `OFFSET .. FETCH FIRST` on Oracle). Company names come from
+  one `IN (<the 50 ids>)` query, and one `COUNT(*)` gives the "N received" header.
+- **B, store the company name on `submission`.** A scratch `company_name` column filled by one `UPDATE` (0.9 s for 50,000
+  rows), dropped again at the end of the script. The page would still read all 50,000 submission rows, so B only removes Q3.
+
+Server-side time and buffer gets per page, measured in a PL/SQL loop (warm cache, all rows fetched; A: 200 calls,
+baseline and B: 3 calls). "composite" = `ix_field_sub_entity_name` on `field`, "original" = `ix_field_submission_id`:
+
+| | field index | ms per page | buffers per page | rows read |
+|---|---|---|---|---|
+| Baseline: all submissions + Q3 | composite | 65.6 + 315.9 = 381 | 3,607 + 196,920 | 50,000 + 47,500 |
+| Baseline: all submissions + Q3 | original | 71.4 + 428.0 = 499 | 3,607 + 75,597 | 50,000 + 47,500 |
+| B: company name on the row | original | 82.3 | 3,607 | 50,000 |
+| A: page 1 (A1 + A2 + A3) | composite | 1.32 | 329 | 50 |
+| A: page 1 (A1 + A2 + A3) | original | 1.92 | 321 | 50 |
+| A: page 500 (offset 24,950) | original | 16.2 | 1,642 | 50 |
+
+A's parts on the original index: A1 (the page) 0.149 ms / 6 buffers, A2 (names for 50 ids) 0.609 ms / 206 buffers,
+A3 (`COUNT(*)`) 0.870 ms / 109 buffers. Actual plans (`06_plans_output.txt`): A1 `INDEX FULL SCAN DESCENDING` on the
+primary key with a stop key, 12 buffers; A2 `INLIST ITERATOR` over `INDEX RANGE SCAN IX_FIELD_SUBMISSION_ID`, 77 buffers;
+A3 `INDEX FAST FULL SCAN` of the primary key, 109 buffers.
+
+What these numbers say:
+
+- A is faster than B and than the baseline: about 1.3-1.9 ms against 82 ms (B) and 381-499 ms (baseline) per page. That is
+  roughly 43x faster than B and 200-290x faster than the baseline, server side only.
+- B removes Q3's cost but not the cost of reading 50,000 submission rows, and it adds a column that every place that writes,
+  supersedes or overrides a `business_name` has to keep in sync (reasoned from the code, not measured), plus a migration
+  on PostgreSQL. A needs neither.
+- A's cost grows with the page number because of `OFFSET` (page 500 is 16 ms, 1,642 buffers, mostly walking the primary key).
+  Still far below the baseline. Keyset paging (`WHERE id < :last_id`) would remove that; not done, nobody pages that deep.
+- The buffer counts for baseline Q3 here are larger than the 28,192-33,892 in the stages above because this loop fetches the
+  CLOB into a PL/SQL variable and counts LOB reads. Use them for the comparison within this table, not against the earlier
+  ones. The plan for the baseline Q3 with the original index was not captured in this run.
+
+Implemented: option A, in `app/web/main.py` (`index`, `INDEX_PAGE_SIZE = 50`) and `app/web/templates/index.html`. The company
+names and the open-conflict counts are looked up only for the ids on the page. `tests/test_index_page.py` covers the page
+size, the header count, a superseded name staying hidden, older submissions on later pages, and out-of-range page numbers.
+
+**Dropped:** the composite `(submission_id, entity_key, field_name)`. Q3 (the only reason for it) is no longer issued, and
+no other query needs it: Q1 and Q2 use `INDEX RANGE SCAN IX_FIELD_SUBMISSION_ID` at 3-4 buffers
+(`06_final_measure_output.txt`); their per-call times there (Q1 0.105 ms, Q2 0.054 ms) against the composite stage (0.092
+and 0.038 ms) differ by at most 0.016 ms, which is inside the noise of this container. A2 is 0.26 ms slower per page
+without it (0.609 against 0.349 ms). `field` now has the primary key, `ix_field_submission_id` and
+`ix_field_overrides_field_id`; `01_schema.sql` never contained the composite. `05_tuning.sql` still creates it for its
+FIELD_COMPOSITE stage (that is the record of the earlier measurement), so run `06_q3_options.sql` after it to get back to
+the final state.
+
+**Verified (run):** every number above, on Oracle Free 23ai in Docker; `pytest tests` 122 passed (SQLite); the SQLAlchemy
+statements for the page compile to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle
+dialect, with no hints.
+**Not verified:** the new page query on a running PostgreSQL or through SQLAlchemy against Oracle (only compiled, not
+executed); anything on a real 19c instance; HTML rendering and network time (the measurements stop at the database);
+the conflict-count query (no `conflict` rows were loaded); behaviour with other data shapes. The app's own PostgreSQL
+model has the same unindexed `field.overrides_field_id`; I did not change `app/db.py`.
 
 ## Deleting `field` rows: the unindexed self-referencing FK (isolated)
 
