@@ -105,3 +105,42 @@ def test_open_conflict_counts_are_per_submission_and_only_for_the_page():
     assert page2[e] == 3 and {i: n for i, n in page2.items() if n} == {e: 3}
     assert "1 open conflict</span>" in client.get("/").text and "2 open conflicts</span>" in client.get("/").text
     assert "3 open conflicts</span>" in client.get("/?page=2").text
+
+
+def test_conflict_query_is_limited_to_the_ids_on_the_page():
+    """Conflicts exist off the page with different counts than on it. Checks what the route shows AND what it asks the
+    database: the conflict statement must carry exactly the page's ids. (The shown counts alone cannot tell a query that
+    ignores the page's ids from one that uses them, so the executed statement is inspected too.)"""
+    import re
+    from sqlalchemy import event
+    from app.db import Conflict, engine
+    ids = _seed(INDEX_PAGE_SIZE + 10)
+    newest, older = ids[::-1][:INDEX_PAGE_SIZE], ids[::-1][INDEX_PAGE_SIZE:]
+    on_page, off_page = newest[3], older[2]
+    with SessionLocal() as db:
+        db.add_all([Conflict(submission_id=on_page, kind="CONFLICT", entity_key="applicant", field_name="phone", status="OPEN")
+                    for _ in range(2)]
+                   + [Conflict(submission_id=off_page, kind="CONFLICT", entity_key="applicant", field_name="phone", status="OPEN")
+                      for _ in range(5)])
+        db.commit()
+        page_ids = sorted(i for (i,) in db.query(Submission.id).order_by(Submission.id.desc()).limit(INDEX_PAGE_SIZE))
+
+    seen = []
+
+    def spy(conn, cursor, statement, parameters, context, executemany):
+        if re.search(r'FROM "?conflict"?\b', statement):   # the dialect may quote the table name
+            seen.append((statement, parameters))
+    event.listen(engine, "before_cursor_execute", spy)
+    try:
+        html = TestClient(app).get("/").text
+    finally:
+        event.remove(engine, "before_cursor_execute", spy)
+
+    li = {int(m.group(1)): chunk for chunk in html.split("<li")[1:]
+          if (m := re.search(r'href="/submissions/(\d+)"', chunk))}
+    assert "2 open conflicts" in li[on_page] and off_page not in li
+    assert "5 open conflicts" not in html
+    assert len(seen) == 1, "expected exactly one conflict statement"
+    statement, parameters = seen[0]
+    assert " IN (" in statement, "the conflict query is not filtered by submission ids"
+    assert sorted(p for p in parameters if isinstance(p, int)) == page_ids

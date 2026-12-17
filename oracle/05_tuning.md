@@ -201,8 +201,12 @@ The page-2 conflicts do not appear in the page-1 result, and RESOLVED rows are n
 
 On SQLite, through the real route, `tests/test_index_page.py` seeds the same kind of case (a submission with 2 OPEN + 1 RESOLVED,
 one with 1 OPEN, one with only RESOLVED, and one on page 2 with 3 OPEN) and checks the "N open conflicts" text per submission on
-pages 1 and 2, including the singular and plural wording. This test checks the counts shown; it would not fail if the
-statement were unfiltered by the page's ids, since the counts for the page's own submissions would be the same.
+pages 1 and 2, including the singular and plural wording. That test checks the counts shown, which cannot tell a query
+that ignores the page's ids from one that uses them. A second test
+(`test_conflict_query_is_limited_to_the_ids_on_the_page`) records the statement the route sends: it must contain
+`IN (...)` with exactly the 50 ids on the page, while conflicts exist on a submission off the page (5 open, against 2 on a
+submission on the page). I proved it can fail: with the `submission_id IN` filter removed it failed ("the conflict query is
+not filtered by submission ids"); with the ids cut to every second one, both conflict tests failed; code restored after each.
 
 Not covered here: the Oracle result went through sqlplus, not through the app's template.
 
@@ -228,7 +232,7 @@ tie-breaker; I changed no code. Checks that ran:
 - the SQLite page-walk test, through the real route;
 - `oracle/03_smoke_test.sql`: 53 passed, 0 failed (re-run after each commit);
 - the open-conflict count: on SQLite through the real route (`test_open_conflict_counts_are_per_submission_and_only_for_the_page`) and on the Oracle container (`06_conflict_check.sql`), see below;
-- the Python tests: 124 passed (SQLite);
+- the Python tests: 125 passed (SQLite);
 - `CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_field_overrides_field_id ...` on a real PostgreSQL 18.6 server, run twice, on an old-schema database (empty tables);
 - the page's SQLAlchemy statements compile, with no hints, to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle dialect;
 - all timings and buffer counts in the tables above, on Oracle Free 23ai in Docker.
