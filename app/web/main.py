@@ -179,30 +179,16 @@ def _back(url: str, message: str, anchor: str = "", error: bool = False) -> Redi
     return RedirectResponse(f"{url}?{'err' if error else 'ok'}={quote(message)}{anchor}", status_code=303)
 
 
-INDEX_PAGE_SIZE = 50
-
-
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request, page: int = 1):
-    """Newest submissions first, one page at a time. The company names and conflict counts are looked up only for the
-    submissions on the page, not for every submission in the database."""
+def index(request: Request):
     with SessionLocal() as db:
-        total = db.query(func.count(Submission.id)).scalar()
-        pages = max(1, -(-total // INDEX_PAGE_SIZE))
-        page = min(max(page, 1), pages)
-        subs = (db.query(Submission).order_by(Submission.id.desc())
-                .offset((page - 1) * INDEX_PAGE_SIZE).limit(INDEX_PAGE_SIZE).all())
-        ids = [s.id for s in subs]
-        companies, open_counts = {}, {}
-        if ids:
-            companies = {sid: value for sid, value in db.query(Field.submission_id, Field.value).filter(
-                Field.submission_id.in_(ids), Field.entity_key == "applicant", Field.name == "business_name",
-                Field.status == "OK")}
-            open_counts = dict(db.query(Conflict.submission_id, func.count()).filter(
-                Conflict.submission_id.in_(ids), Conflict.status == "OPEN").group_by(Conflict.submission_id))
+        subs = db.query(Submission).order_by(Submission.id.desc()).all()
+        companies = {sid: value for sid, value in db.query(Field.submission_id, Field.value).filter(
+            Field.entity_key == "applicant", Field.name == "business_name", Field.status == "OK")}
+        open_counts = dict(db.query(Conflict.submission_id, func.count()).filter(Conflict.status == "OPEN")
+                           .group_by(Conflict.submission_id))
         return templates.TemplateResponse(request, "index.html", {
             "subs": subs, "llm_ok": config.llm_configured(), "companies": companies, "open_counts": open_counts,
-            "total": total, "page": page, "pages": pages,
             "routes": {t: config.route(t)[0].replace("claude-", "") for t in config.TIERS}})
 
 
