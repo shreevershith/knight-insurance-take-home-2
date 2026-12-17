@@ -207,6 +207,7 @@ tie-breaker; I changed no code. Checks that ran:
 - the SQLite page-walk test, through the real route;
 - `oracle/03_smoke_test.sql`: 53 passed, 0 failed (re-run after each commit);
 - the Python tests: 123 passed (SQLite);
+- `CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_field_overrides_field_id ...` on a real PostgreSQL 18.6 server, run twice, on an old-schema database (empty tables);
 - the page's SQLAlchemy statements compile, with no hints, to `LIMIT/OFFSET` on the PostgreSQL dialect and `OFFSET .. FETCH FIRST` on the Oracle dialect;
 - all timings and buffer counts in the tables above, on Oracle Free 23ai in Docker.
 
@@ -225,8 +226,12 @@ does not add indexes to existing tables), so for an existing database run by han
 CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_field_overrides_field_id ON field (overrides_field_id);
 ```
 
-(`CONCURRENTLY` cannot run inside a transaction block.) I ran the Python tests (SQLite) after the model change but did not run this
-statement on a PostgreSQL server.
+(`CONCURRENTLY` cannot run inside a transaction block.) Run on a throwaway PostgreSQL 18.6 container (since removed):
+the tables were created with `init_db()` from the code at commit 1d493f5, before the index existed (`field` then had only
+`field_pkey` and `ix_field_submission_id`); the statement was then sent as its own `psql -c` (no transaction block)
+twice. First run: `CREATE INDEX`. Second run: `NOTICE: relation "ix_field_overrides_field_id" already exists, skipping`.
+Afterwards `pg_index.indisvalid` was true for all three indexes on `field`, including the new one. The tables were empty,
+so this shows the statement is valid and repeatable, not how long it takes on a large table.
 
 ## Deleting `field` rows: the unindexed self-referencing FK (isolated)
 
