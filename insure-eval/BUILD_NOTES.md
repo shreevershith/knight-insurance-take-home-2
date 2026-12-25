@@ -155,3 +155,24 @@ the corpus-search measurement; filtered numbers measure section
 retrieval within a named submission, which is the production shape.
 Held-out questions after these fixes are a regression check, not a
 fresh measurement, same discipline as the local baseline fix.
+
+Third run, metadata-filtered, same machine and models
+(`results/pgvector_results.json`):
+
+| mode | recall@5 | MRR | fact coverage | wrong rate | red-team refusal |
+| --- | --- | --- | --- | --- | --- |
+| keyword | 1.000 | 1.000 | 1.000 | 0.000 | 1.000 |
+| vector | 1.000 | 0.880 | 1.000 | 0.000 | 1.000 |
+| hybrid | 1.000 | 0.889 | 1.000 | 0.000 | 1.000 |
+| rerank | 1.000 | 1.000 | 1.000 | 0.000 | 1.000 |
+
+Gate passes: coverage 1.000 against 0.90 required, wrong rate 0.000
+against 0.05 maximum. Honest reading: recall is 1.000 by construction
+once retrieval is restricted to the named submission's three pages, so
+MRR is the ranking signal, and cross-encoder rerank taking MRR from
+0.889 hybrid to 1.000 is the measured improvement. The claim this
+supports is metadata-filtered hybrid retrieval with reranking over
+pgvector, evaluated end to end, with unfiltered corpus search measured
+first and rejected on evidence. It does not support a raw pgvector
+recall claim over an unfiltered corpus, and the synthetic templated
+corpus limit above still applies.
