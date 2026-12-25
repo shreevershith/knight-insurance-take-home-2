@@ -53,6 +53,12 @@ def connect(database_url: str | None = None):
     from pgvector.psycopg import register_vector
 
     conn = psycopg.connect(database_url or os.environ["DATABASE_URL"])
+    # register_vector fails on a fresh database where the extension does
+    # not exist yet, and schema.sql runs after connect, so create the
+    # extension first. Idempotent, safe on every connect.
+    with conn.cursor() as cur:
+        cur.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    conn.commit()
     register_vector(conn)
     return conn
 
