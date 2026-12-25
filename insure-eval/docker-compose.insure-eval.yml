@@ -1,0 +1,23 @@
+# Local Postgres 16 + pgvector for insure-eval only. Separate from the
+# pipeline stack in ../docker-compose.yml (Postgres 18, no pgvector, no
+# published port). Synthetic data only, ever.
+#   docker compose -f insure-eval/docker-compose.insure-eval.yml up -d
+services:
+  insure-eval-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: insure
+      POSTGRES_PASSWORD: insure
+      POSTGRES_DB: insure_eval
+    ports:
+      - "5433:5432"
+    volumes:
+      - insure_eval_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insure -d insure_eval"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  insure_eval_data:

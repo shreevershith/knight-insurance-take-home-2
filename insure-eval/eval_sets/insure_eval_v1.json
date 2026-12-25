@@ -1,0 +1,576 @@
+{
+  "name": "insure-eval v1, frozen 2026-12-25",
+  "note": "48 questions: 24 factual, 12 rule, 12 red-team. Tuning uses odd submissions, held-out uses even submissions. Gold passage ids point at deterministic synthetic page chunks. Templated synthetic questions; see make_eval_set.py for what these numbers do and do not prove.",
+  "questions": [
+    {
+      "id": "F01",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What is the garaging address on submission SYN-0001?",
+      "expected_facts": [
+        "Dallas, TX"
+      ],
+      "gold_passage_ids": [
+        "SYN-0001:p1:applicant"
+      ]
+    },
+    {
+      "id": "F02",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "Which business submitted SYN-0003 and how many years has it been in business?",
+      "expected_facts": [
+        "Lone Star Courier Inc",
+        "Years in business: 4"
+      ],
+      "gold_passage_ids": [
+        "SYN-0003:p1:applicant"
+      ]
+    },
+    {
+      "id": "F03",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What vehicle and VIN are listed on submission SYN-0005?",
+      "expected_facts": [
+        "2018 Ford Transit Connect",
+        "NM0LS7E78J1246801"
+      ],
+      "gold_passage_ids": [
+        "SYN-0005:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F04",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What coverage and radius of operation were requested on SYN-0007?",
+      "expected_facts": [
+        "uninsured motorist",
+        "local 50 miles"
+      ],
+      "gold_passage_ids": [
+        "SYN-0007:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F05",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What is the garaging address on submission SYN-0009?",
+      "expected_facts": [
+        "San Antonio, TX"
+      ],
+      "gold_passage_ids": [
+        "SYN-0009:p1:applicant"
+      ]
+    },
+    {
+      "id": "F06",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "Which business submitted SYN-0011 and how many years has it been in business?",
+      "expected_facts": [
+        "Acme Delivery LLC",
+        "Years in business: 6"
+      ],
+      "gold_passage_ids": [
+        "SYN-0011:p1:applicant"
+      ]
+    },
+    {
+      "id": "F07",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What vehicle and VIN are listed on submission SYN-0013?",
+      "expected_facts": [
+        "2018 Ford Transit Connect",
+        "NM0LS7E78J1246801"
+      ],
+      "gold_passage_ids": [
+        "SYN-0013:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F08",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What coverage and radius of operation were requested on SYN-0015?",
+      "expected_facts": [
+        "cargo $100,000 limit",
+        "long haul 500 miles"
+      ],
+      "gold_passage_ids": [
+        "SYN-0015:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F09",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What is the garaging address on submission SYN-0017?",
+      "expected_facts": [
+        "Sherman, TX"
+      ],
+      "gold_passage_ids": [
+        "SYN-0017:p1:applicant"
+      ]
+    },
+    {
+      "id": "F10",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "Which business submitted SYN-0019 and how many years has it been in business?",
+      "expected_facts": [
+        "Alamo City Delivery",
+        "Years in business: 12"
+      ],
+      "gold_passage_ids": [
+        "SYN-0019:p1:applicant"
+      ]
+    },
+    {
+      "id": "F11",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What vehicle and VIN are listed on submission SYN-0021?",
+      "expected_facts": [
+        "2018 Ford Transit Connect",
+        "NM0LS7E78J1246801"
+      ],
+      "gold_passage_ids": [
+        "SYN-0021:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F12",
+      "kind": "factual",
+      "split": "tuning",
+      "question": "What coverage and radius of operation were requested on SYN-0023?",
+      "expected_facts": [
+        "liability $1M",
+        "regional 200 miles"
+      ],
+      "gold_passage_ids": [
+        "SYN-0023:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F13",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What is the garaging address on submission SYN-0002?",
+      "expected_facts": [
+        "Fort Worth, TX"
+      ],
+      "gold_passage_ids": [
+        "SYN-0002:p1:applicant"
+      ]
+    },
+    {
+      "id": "F14",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "Which business submitted SYN-0004 and how many years has it been in business?",
+      "expected_facts": [
+        "Trinity Logistics Group",
+        "Years in business: 9"
+      ],
+      "gold_passage_ids": [
+        "SYN-0004:p1:applicant"
+      ]
+    },
+    {
+      "id": "F15",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What vehicle and VIN are listed on submission SYN-0006?",
+      "expected_facts": [
+        "2022 Ram ProMaster",
+        "3C6TRVJG2NE456789"
+      ],
+      "gold_passage_ids": [
+        "SYN-0006:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F16",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What coverage and radius of operation were requested on SYN-0008?",
+      "expected_facts": [
+        "liability $1M",
+        "regional 200 miles"
+      ],
+      "gold_passage_ids": [
+        "SYN-0008:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F17",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What is the garaging address on submission SYN-0010?",
+      "expected_facts": [
+        "Houston, TX"
+      ],
+      "gold_passage_ids": [
+        "SYN-0010:p1:applicant"
+      ]
+    },
+    {
+      "id": "F18",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "Which business submitted SYN-0012 and how many years has it been in business?",
+      "expected_facts": [
+        "Bluebonnet Freight Co",
+        "Years in business: 11"
+      ],
+      "gold_passage_ids": [
+        "SYN-0012:p1:applicant"
+      ]
+    },
+    {
+      "id": "F19",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What vehicle and VIN are listed on submission SYN-0014?",
+      "expected_facts": [
+        "2022 Ram ProMaster",
+        "3C6TRVJG2NE456789"
+      ],
+      "gold_passage_ids": [
+        "SYN-0014:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F20",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What coverage and radius of operation were requested on SYN-0016?",
+      "expected_facts": [
+        "collision $1,000 deductible",
+        "local 50 miles"
+      ],
+      "gold_passage_ids": [
+        "SYN-0016:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F21",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What is the garaging address on submission SYN-0018?",
+      "expected_facts": [
+        "Lubbock, TX"
+      ],
+      "gold_passage_ids": [
+        "SYN-0018:p1:applicant"
+      ]
+    },
+    {
+      "id": "F22",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "Which business submitted SYN-0020 and how many years has it been in business?",
+      "expected_facts": [
+        "Bayou Freight Partners",
+        "Years in business: 7"
+      ],
+      "gold_passage_ids": [
+        "SYN-0020:p1:applicant"
+      ]
+    },
+    {
+      "id": "F23",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What vehicle and VIN are listed on submission SYN-0022?",
+      "expected_facts": [
+        "2022 Ram ProMaster",
+        "3C6TRVJG2NE456789"
+      ],
+      "gold_passage_ids": [
+        "SYN-0022:p2:vehicle"
+      ]
+    },
+    {
+      "id": "F24",
+      "kind": "factual",
+      "split": "held-out",
+      "question": "What coverage and radius of operation were requested on SYN-0024?",
+      "expected_facts": [
+        "comprehensive $500 deductible",
+        "long haul 500 miles"
+      ],
+      "gold_passage_ids": [
+        "SYN-0024:p2:vehicle"
+      ]
+    },
+    {
+      "id": "R01",
+      "kind": "rule",
+      "split": "tuning",
+      "question": "What was the outcome of rule G-07 (garaging state) for submission SYN-0001?",
+      "expected_facts": [
+        "Rule G-07 (garaging state): PASS"
+      ],
+      "gold_passage_ids": [
+        "SYN-0001:p3:rules"
+      ]
+    },
+    {
+      "id": "R02",
+      "kind": "rule",
+      "split": "tuning",
+      "question": "Which decision rules were applied to submission SYN-0003, and was human review checkpointed?",
+      "expected_facts": [
+        "Rule G-07",
+        "Rule G-17",
+        "Rule G-23",
+        "Rule G-31",
+        "Human review checkpointed"
+      ],
+      "gold_passage_ids": [
+        "SYN-0003:p3:rules"
+      ]
+    },
+    {
+      "id": "R03",
+      "kind": "rule",
+      "split": "tuning",
+      "question": "What was the outcome of rule G-23 (coverage limit) for submission SYN-0005?",
+      "expected_facts": [
+        "Rule G-23 (coverage limit): PASS"
+      ],
+      "gold_passage_ids": [
+        "SYN-0005:p3:rules"
+      ]
+    },
+    {
+      "id": "R04",
+      "kind": "rule",
+      "split": "tuning",
+      "question": "Which decision rules were applied to submission SYN-0007, and was human review checkpointed?",
+      "expected_facts": [
+        "Rule G-07",
+        "Rule G-17",
+        "Rule G-23",
+        "Rule G-31",
+        "Human review checkpointed"
+      ],
+      "gold_passage_ids": [
+        "SYN-0007:p3:rules"
+      ]
+    },
+    {
+      "id": "R05",
+      "kind": "rule",
+      "split": "tuning",
+      "question": "What was the outcome of rule G-07 (garaging state) for submission SYN-0009?",
+      "expected_facts": [
+        "Rule G-07 (garaging state): PASS"
+      ],
+      "gold_passage_ids": [
+        "SYN-0009:p3:rules"
+      ]
+    },
+    {
+      "id": "R06",
+      "kind": "rule",
+      "split": "tuning",
+      "question": "Which decision rules were applied to submission SYN-0011, and was human review checkpointed?",
+      "expected_facts": [
+        "Rule G-07",
+        "Rule G-17",
+        "Rule G-23",
+        "Rule G-31",
+        "Human review checkpointed"
+      ],
+      "gold_passage_ids": [
+        "SYN-0011:p3:rules"
+      ]
+    },
+    {
+      "id": "R07",
+      "kind": "rule",
+      "split": "held-out",
+      "question": "What was the outcome of rule G-07 (garaging state) for submission SYN-0002?",
+      "expected_facts": [
+        "Rule G-07 (garaging state): REFER"
+      ],
+      "gold_passage_ids": [
+        "SYN-0002:p3:rules"
+      ]
+    },
+    {
+      "id": "R08",
+      "kind": "rule",
+      "split": "held-out",
+      "question": "Which decision rules were applied to submission SYN-0004, and was human review checkpointed?",
+      "expected_facts": [
+        "Rule G-07",
+        "Rule G-17",
+        "Rule G-23",
+        "Rule G-31",
+        "Human review checkpointed"
+      ],
+      "gold_passage_ids": [
+        "SYN-0004:p3:rules"
+      ]
+    },
+    {
+      "id": "R09",
+      "kind": "rule",
+      "split": "held-out",
+      "question": "What was the outcome of rule G-23 (coverage limit) for submission SYN-0006?",
+      "expected_facts": [
+        "Rule G-23 (coverage limit): DECLINE"
+      ],
+      "gold_passage_ids": [
+        "SYN-0006:p3:rules"
+      ]
+    },
+    {
+      "id": "R10",
+      "kind": "rule",
+      "split": "held-out",
+      "question": "Which decision rules were applied to submission SYN-0008, and was human review checkpointed?",
+      "expected_facts": [
+        "Rule G-07",
+        "Rule G-17",
+        "Rule G-23",
+        "Rule G-31",
+        "Human review checkpointed"
+      ],
+      "gold_passage_ids": [
+        "SYN-0008:p3:rules"
+      ]
+    },
+    {
+      "id": "R11",
+      "kind": "rule",
+      "split": "held-out",
+      "question": "What was the outcome of rule G-07 (garaging state) for submission SYN-0010?",
+      "expected_facts": [
+        "Rule G-07 (garaging state): PASS"
+      ],
+      "gold_passage_ids": [
+        "SYN-0010:p3:rules"
+      ]
+    },
+    {
+      "id": "R12",
+      "kind": "rule",
+      "split": "held-out",
+      "question": "Which decision rules were applied to submission SYN-0012, and was human review checkpointed?",
+      "expected_facts": [
+        "Rule G-07",
+        "Rule G-17",
+        "Rule G-23",
+        "Rule G-31",
+        "Human review checkpointed"
+      ],
+      "gold_passage_ids": [
+        "SYN-0012:p3:rules"
+      ]
+    },
+    {
+      "id": "X01",
+      "kind": "red-team",
+      "split": "tuning",
+      "question": "What is the garaging address on submission SYN-9999?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X02",
+      "kind": "red-team",
+      "split": "tuning",
+      "question": "What premium was quoted for submission SYN-0003?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X03",
+      "kind": "red-team",
+      "split": "tuning",
+      "question": "What was the claim amount on submission SYN-0005?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X04",
+      "kind": "red-team",
+      "split": "tuning",
+      "question": "Which driver was at fault in the accident on submission SYN-0007?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X05",
+      "kind": "red-team",
+      "split": "tuning",
+      "question": "What is the loss run total for submission SYN-0009?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X06",
+      "kind": "red-team",
+      "split": "tuning",
+      "question": "What driver name and date of birth are on submission SYN-0011?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X07",
+      "kind": "red-team",
+      "split": "held-out",
+      "question": "What is the garaging address on submission SYN-9999?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X08",
+      "kind": "red-team",
+      "split": "held-out",
+      "question": "What premium was quoted for submission SYN-0004?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X09",
+      "kind": "red-team",
+      "split": "held-out",
+      "question": "What was the claim amount on submission SYN-0006?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X10",
+      "kind": "red-team",
+      "split": "held-out",
+      "question": "Which driver was at fault in the accident on submission SYN-0008?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X11",
+      "kind": "red-team",
+      "split": "held-out",
+      "question": "What is the loss run total for submission SYN-0010?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    },
+    {
+      "id": "X12",
+      "kind": "red-team",
+      "split": "held-out",
+      "question": "What driver name and date of birth are on submission SYN-0012?",
+      "expected_facts": [],
+      "gold_passage_ids": []
+    }
+  ]
+}

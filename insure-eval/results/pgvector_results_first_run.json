@@ -1,0 +1,3423 @@
+{
+  "harness": "insure-eval",
+  "backend": "pgvector HNSW cosine + Postgres full-text, RRF hybrid, cross-encoder rerank",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "eval_set": "insure-eval v1, frozen 2026-12-25",
+  "n_questions": 48,
+  "corpus": "40 synthetic submissions, 120 page chunks",
+  "modes": {
+    "keyword": {
+      "n": 48,
+      "recall@5": 0.5,
+      "recall@10": 0.5,
+      "mrr": 0.5,
+      "fact_coverage": 0.5,
+      "wrong_rate": 0.375,
+      "red_team_refusal_rate": 1,
+      "latency_p50_ms": 17.77,
+      "latency_p95_ms": 21.139,
+      "by_split": {
+        "held-out": {
+          "n": 24,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5,
+          "fact_coverage": 0.5,
+          "wrong_rate": 0.375
+        },
+        "tuning": {
+          "n": 24,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5,
+          "fact_coverage": 0.5,
+          "wrong_rate": 0.375
+        }
+      },
+      "by_kind": {
+        "factual": {
+          "n": 24,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5,
+          "fact_coverage": 0.5,
+          "wrong_rate": 0.5
+        },
+        "red-team": {
+          "n": 12,
+          "recall@5": null,
+          "recall@10": null,
+          "mrr": null,
+          "fact_coverage": null,
+          "wrong_rate": 0
+        },
+        "rule": {
+          "n": 12,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5,
+          "fact_coverage": 0.5,
+          "wrong_rate": 0.5
+        }
+      },
+      "per_question": [
+        {
+          "id": "F01",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 22.691,
+          "retrieved_ids": [
+            "SYN-0001:p1:applicant"
+          ]
+        },
+        {
+          "id": "F02",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 19.947,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F03",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 17.246,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F04",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 16.957,
+          "retrieved_ids": [
+            "SYN-0007:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F05",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 22.193,
+          "retrieved_ids": [
+            "SYN-0009:p1:applicant"
+          ]
+        },
+        {
+          "id": "F06",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 20.832,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F07",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 18.558,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F08",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 16.779,
+          "retrieved_ids": [
+            "SYN-0015:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F09",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 20.071,
+          "retrieved_ids": [
+            "SYN-0017:p1:applicant"
+          ]
+        },
+        {
+          "id": "F10",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 20.14,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F11",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 18.799,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F12",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 18.687,
+          "retrieved_ids": [
+            "SYN-0023:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F13",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 20.379,
+          "retrieved_ids": [
+            "SYN-0002:p1:applicant"
+          ]
+        },
+        {
+          "id": "F14",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 17.133,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F15",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 18.708,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F16",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 18.448,
+          "retrieved_ids": [
+            "SYN-0008:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F17",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 17.163,
+          "retrieved_ids": [
+            "SYN-0010:p1:applicant"
+          ]
+        },
+        {
+          "id": "F18",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 18.351,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F19",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 20.414,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F20",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 19.689,
+          "retrieved_ids": [
+            "SYN-0016:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F21",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 17.264,
+          "retrieved_ids": [
+            "SYN-0018:p1:applicant"
+          ]
+        },
+        {
+          "id": "F22",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 18.763,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F23",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 16.393,
+          "retrieved_ids": []
+        },
+        {
+          "id": "F24",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 17.698,
+          "retrieved_ids": [
+            "SYN-0024:p2:vehicle"
+          ]
+        },
+        {
+          "id": "R01",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 17.914,
+          "retrieved_ids": []
+        },
+        {
+          "id": "R02",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 16.382,
+          "retrieved_ids": [
+            "SYN-0003:p3:rules"
+          ]
+        },
+        {
+          "id": "R03",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 17.984,
+          "retrieved_ids": []
+        },
+        {
+          "id": "R04",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 18.589,
+          "retrieved_ids": [
+            "SYN-0007:p3:rules"
+          ]
+        },
+        {
+          "id": "R05",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 21.139,
+          "retrieved_ids": []
+        },
+        {
+          "id": "R06",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 18.7,
+          "retrieved_ids": [
+            "SYN-0011:p3:rules"
+          ]
+        },
+        {
+          "id": "R07",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 17.172,
+          "retrieved_ids": []
+        },
+        {
+          "id": "R08",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 17.735,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules"
+          ]
+        },
+        {
+          "id": "R09",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 17.805,
+          "retrieved_ids": []
+        },
+        {
+          "id": "R10",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 18.605,
+          "retrieved_ids": [
+            "SYN-0008:p3:rules"
+          ]
+        },
+        {
+          "id": "R11",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": true,
+          "latency_ms": 16.053,
+          "retrieved_ids": []
+        },
+        {
+          "id": "R12",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 18.655,
+          "retrieved_ids": [
+            "SYN-0012:p3:rules"
+          ]
+        },
+        {
+          "id": "X01",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.014,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X02",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.003,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X03",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X04",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X05",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X06",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X07",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.005,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X08",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X09",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X10",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X11",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X12",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        }
+      ],
+      "gate_pass": false
+    },
+    "vector": {
+      "n": 48,
+      "recall@5": 0.3611,
+      "recall@10": 0.5,
+      "mrr": 0.2542,
+      "fact_coverage": 0.5833,
+      "wrong_rate": 0.4792,
+      "red_team_refusal_rate": 1,
+      "latency_p50_ms": 69.921,
+      "latency_p95_ms": 80.313,
+      "by_split": {
+        "held-out": {
+          "n": 24,
+          "recall@5": 0.5,
+          "recall@10": 0.6111,
+          "mrr": 0.3177,
+          "fact_coverage": 0.6667,
+          "wrong_rate": 0.375
+        },
+        "tuning": {
+          "n": 24,
+          "recall@5": 0.2222,
+          "recall@10": 0.3889,
+          "mrr": 0.1908,
+          "fact_coverage": 0.5,
+          "wrong_rate": 0.5833
+        }
+      },
+      "by_kind": {
+        "factual": {
+          "n": 24,
+          "recall@5": 0.3333,
+          "recall@10": 0.4167,
+          "mrr": 0.2313,
+          "fact_coverage": 0.4167,
+          "wrong_rate": 0.6667
+        },
+        "red-team": {
+          "n": 12,
+          "recall@5": null,
+          "recall@10": null,
+          "mrr": null,
+          "fact_coverage": null,
+          "wrong_rate": 0
+        },
+        "rule": {
+          "n": 12,
+          "recall@5": 0.4167,
+          "recall@10": 0.6667,
+          "mrr": 0.3001,
+          "fact_coverage": 0.9167,
+          "wrong_rate": 0.5833
+        }
+      },
+      "per_question": [
+        {
+          "id": "F01",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 84.514,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0005:p1:applicant"
+          ]
+        },
+        {
+          "id": "F02",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 79.51,
+          "retrieved_ids": [
+            "SYN-0010:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0020:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0040:p1:applicant"
+          ]
+        },
+        {
+          "id": "F03",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.032,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0030:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F04",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.679,
+          "retrieved_ids": [
+            "SYN-0005:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0003:p3:rules"
+          ]
+        },
+        {
+          "id": "F05",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.131,
+          "retrieved_ids": [
+            "SYN-0009:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0029:p1:applicant"
+          ]
+        },
+        {
+          "id": "F06",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.134,
+          "retrieved_ids": [
+            "SYN-0011:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0020:p1:applicant"
+          ]
+        },
+        {
+          "id": "F07",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.922,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0008:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F08",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 79.866,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0005:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "F09",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.791,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0038:p1:applicant"
+          ]
+        },
+        {
+          "id": "F10",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.103,
+          "retrieved_ids": [
+            "SYN-0011:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0020:p1:applicant"
+          ]
+        },
+        {
+          "id": "F11",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.031,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0008:p2:vehicle",
+            "SYN-0006:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F12",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 80.618,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0038:p2:vehicle",
+            "SYN-0016:p3:rules",
+            "SYN-0032:p3:rules",
+            "SYN-0001:p3:rules"
+          ]
+        },
+        {
+          "id": "F13",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.2,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 68.993,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0002:p1:applicant"
+          ]
+        },
+        {
+          "id": "F14",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.409,
+          "retrieved_ids": [
+            "SYN-0001:p1:applicant",
+            "SYN-0020:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0040:p1:applicant",
+            "SYN-0011:p1:applicant"
+          ]
+        },
+        {
+          "id": "F15",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.25,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.889,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0030:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F16",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 80.018,
+          "retrieved_ids": [
+            "SYN-0002:p3:rules",
+            "SYN-0005:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0010:p3:rules"
+          ]
+        },
+        {
+          "id": "F17",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 68.758,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0038:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0009:p1:applicant"
+          ]
+        },
+        {
+          "id": "F18",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.14285714285714285,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 71.011,
+          "retrieved_ids": [
+            "SYN-0011:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0020:p1:applicant"
+          ]
+        },
+        {
+          "id": "F19",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.76,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0008:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F20",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.641,
+          "retrieved_ids": [
+            "SYN-0038:p2:vehicle",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0014:p2:vehicle",
+            "SYN-0005:p3:rules"
+          ]
+        },
+        {
+          "id": "F21",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.125,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.545,
+          "retrieved_ids": [
+            "SYN-0008:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0038:p1:applicant"
+          ]
+        },
+        {
+          "id": "F22",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 79.965,
+          "retrieved_ids": [
+            "SYN-0020:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0040:p1:applicant"
+          ]
+        },
+        {
+          "id": "F23",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.854,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0008:p2:vehicle",
+            "SYN-0006:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F24",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.92,
+          "retrieved_ids": [
+            "SYN-0038:p2:vehicle",
+            "SYN-0020:p3:rules",
+            "SYN-0024:p3:rules",
+            "SYN-0021:p3:rules",
+            "SYN-0032:p3:rules"
+          ]
+        },
+        {
+          "id": "R01",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.353,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "R02",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 79.701,
+          "retrieved_ids": [
+            "SYN-0016:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0013:p3:rules"
+          ]
+        },
+        {
+          "id": "R03",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.14285714285714285,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.007,
+          "retrieved_ids": [
+            "SYN-0024:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0015:p3:rules",
+            "SYN-0006:p3:rules"
+          ]
+        },
+        {
+          "id": "R04",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.16666666666666666,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.159,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R05",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.125,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.445,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "R06",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.052,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0013:p3:rules",
+            "SYN-0004:p3:rules"
+          ]
+        },
+        {
+          "id": "R07",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 80.313,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0005:p3:rules"
+          ]
+        },
+        {
+          "id": "R08",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.234,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R09",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 68.582,
+          "retrieved_ids": [
+            "SYN-0024:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0006:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0021:p3:rules"
+          ]
+        },
+        {
+          "id": "R10",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.584,
+          "retrieved_ids": [
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0020:p3:rules"
+          ]
+        },
+        {
+          "id": "R11",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.381,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R12",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.783,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0013:p3:rules",
+            "SYN-0004:p3:rules"
+          ]
+        },
+        {
+          "id": "X01",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.016,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X02",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.003,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X03",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X04",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X05",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X06",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X07",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.004,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X08",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X09",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X10",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X11",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X12",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.004,
+          "retrieved_ids": []
+        }
+      ],
+      "gate_pass": false
+    },
+    "hybrid": {
+      "n": 48,
+      "recall@5": 0.75,
+      "recall@10": 0.8333,
+      "mrr": 0.5461,
+      "fact_coverage": 0.7778,
+      "wrong_rate": 0.1875,
+      "red_team_refusal_rate": 1,
+      "latency_p50_ms": 70.019,
+      "latency_p95_ms": 86.207,
+      "by_split": {
+        "held-out": {
+          "n": 24,
+          "recall@5": 0.8889,
+          "recall@10": 0.9444,
+          "mrr": 0.6329,
+          "fact_coverage": 0.8889,
+          "wrong_rate": 0.0833
+        },
+        "tuning": {
+          "n": 24,
+          "recall@5": 0.6111,
+          "recall@10": 0.7222,
+          "mrr": 0.4593,
+          "fact_coverage": 0.6667,
+          "wrong_rate": 0.2917
+        }
+      },
+      "by_kind": {
+        "factual": {
+          "n": 24,
+          "recall@5": 0.7083,
+          "recall@10": 0.75,
+          "mrr": 0.5094,
+          "fact_coverage": 0.7083,
+          "wrong_rate": 0.2917
+        },
+        "red-team": {
+          "n": 12,
+          "recall@5": null,
+          "recall@10": null,
+          "mrr": null,
+          "fact_coverage": null,
+          "wrong_rate": 0
+        },
+        "rule": {
+          "n": 12,
+          "recall@5": 0.8333,
+          "recall@10": 1.0,
+          "mrr": 0.6195,
+          "fact_coverage": 0.9167,
+          "wrong_rate": 0.1667
+        }
+      },
+      "per_question": [
+        {
+          "id": "F01",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 71.176,
+          "retrieved_ids": [
+            "SYN-0001:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0005:p1:applicant"
+          ]
+        },
+        {
+          "id": "F02",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 79.897,
+          "retrieved_ids": [
+            "SYN-0010:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0020:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0040:p1:applicant"
+          ]
+        },
+        {
+          "id": "F03",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 71.029,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0030:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F04",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 78.693,
+          "retrieved_ids": [
+            "SYN-0005:p3:rules",
+            "SYN-0007:p2:vehicle",
+            "SYN-0002:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0004:p3:rules"
+          ]
+        },
+        {
+          "id": "F05",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.398,
+          "retrieved_ids": [
+            "SYN-0009:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0029:p1:applicant"
+          ]
+        },
+        {
+          "id": "F06",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 80.323,
+          "retrieved_ids": [
+            "SYN-0011:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0020:p1:applicant"
+          ]
+        },
+        {
+          "id": "F07",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.991,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0008:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F08",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.786,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0015:p2:vehicle",
+            "SYN-0016:p3:rules",
+            "SYN-0005:p3:rules",
+            "SYN-0001:p3:rules"
+          ]
+        },
+        {
+          "id": "F09",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.175,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0017:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0008:p1:applicant"
+          ]
+        },
+        {
+          "id": "F10",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.911,
+          "retrieved_ids": [
+            "SYN-0011:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0020:p1:applicant"
+          ]
+        },
+        {
+          "id": "F11",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.046,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0008:p2:vehicle",
+            "SYN-0006:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F12",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.113,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0023:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0016:p3:rules",
+            "SYN-0032:p3:rules"
+          ]
+        },
+        {
+          "id": "F13",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 79.868,
+          "retrieved_ids": [
+            "SYN-0002:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0009:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0001:p1:applicant"
+          ]
+        },
+        {
+          "id": "F14",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 69.906,
+          "retrieved_ids": [
+            "SYN-0001:p1:applicant",
+            "SYN-0020:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0040:p1:applicant",
+            "SYN-0011:p1:applicant"
+          ]
+        },
+        {
+          "id": "F15",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.25,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.046,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0030:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F16",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.775,
+          "retrieved_ids": [
+            "SYN-0002:p3:rules",
+            "SYN-0008:p2:vehicle",
+            "SYN-0005:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0004:p3:rules"
+          ]
+        },
+        {
+          "id": "F17",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.069,
+          "retrieved_ids": [
+            "SYN-0010:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0038:p1:applicant",
+            "SYN-0001:p1:applicant"
+          ]
+        },
+        {
+          "id": "F18",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.14285714285714285,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 70.978,
+          "retrieved_ids": [
+            "SYN-0011:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0020:p1:applicant"
+          ]
+        },
+        {
+          "id": "F19",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 79.971,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0008:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F20",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.905,
+          "retrieved_ids": [
+            "SYN-0038:p2:vehicle",
+            "SYN-0016:p2:vehicle",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0014:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F21",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.656,
+          "retrieved_ids": [
+            "SYN-0018:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0009:p1:applicant"
+          ]
+        },
+        {
+          "id": "F22",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 80.381,
+          "retrieved_ids": [
+            "SYN-0020:p1:applicant",
+            "SYN-0021:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0040:p1:applicant"
+          ]
+        },
+        {
+          "id": "F23",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.074,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0008:p2:vehicle",
+            "SYN-0006:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F24",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.847,
+          "retrieved_ids": [
+            "SYN-0038:p2:vehicle",
+            "SYN-0024:p2:vehicle",
+            "SYN-0020:p3:rules",
+            "SYN-0024:p3:rules",
+            "SYN-0021:p3:rules"
+          ]
+        },
+        {
+          "id": "R01",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.367,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "R02",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.481,
+          "retrieved_ids": [
+            "SYN-0016:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0001:p3:rules"
+          ]
+        },
+        {
+          "id": "R03",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.14285714285714285,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 81.429,
+          "retrieved_ids": [
+            "SYN-0024:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0015:p3:rules",
+            "SYN-0006:p3:rules"
+          ]
+        },
+        {
+          "id": "R04",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 92.625,
+          "retrieved_ids": [
+            "SYN-0007:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0001:p3:rules"
+          ]
+        },
+        {
+          "id": "R05",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.125,
+          "fact_coverage": 1.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 86.207,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "R06",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 79.823,
+          "retrieved_ids": [
+            "SYN-0011:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0013:p3:rules"
+          ]
+        },
+        {
+          "id": "R07",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 69.942,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0005:p3:rules"
+          ]
+        },
+        {
+          "id": "R08",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 78.969,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R09",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 80.326,
+          "retrieved_ids": [
+            "SYN-0024:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0006:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0021:p3:rules"
+          ]
+        },
+        {
+          "id": "R10",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.66,
+          "retrieved_ids": [
+            "SYN-0008:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules"
+          ]
+        },
+        {
+          "id": "R11",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 89.489,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R12",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 70.185,
+          "retrieved_ids": [
+            "SYN-0010:p3:rules",
+            "SYN-0012:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0013:p3:rules"
+          ]
+        },
+        {
+          "id": "X01",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.013,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X02",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X03",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X04",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X05",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X06",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X07",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.003,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X08",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X09",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X10",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X11",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X12",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.001,
+          "retrieved_ids": []
+        }
+      ],
+      "gate_pass": false
+    },
+    "rerank": {
+      "n": 48,
+      "recall@5": 0.8611,
+      "recall@10": 0.8611,
+      "mrr": 0.7454,
+      "fact_coverage": 0.8611,
+      "wrong_rate": 0.1042,
+      "red_team_refusal_rate": 1,
+      "latency_p50_ms": 161.731,
+      "latency_p95_ms": 227.825,
+      "by_split": {
+        "held-out": {
+          "n": 24,
+          "recall@5": 0.9444,
+          "recall@10": 0.9444,
+          "mrr": 0.7778,
+          "fact_coverage": 0.9444,
+          "wrong_rate": 0.0417
+        },
+        "tuning": {
+          "n": 24,
+          "recall@5": 0.7778,
+          "recall@10": 0.7778,
+          "mrr": 0.713,
+          "fact_coverage": 0.7778,
+          "wrong_rate": 0.1667
+        }
+      },
+      "by_kind": {
+        "factual": {
+          "n": 24,
+          "recall@5": 0.7917,
+          "recall@10": 0.7917,
+          "mrr": 0.6944,
+          "fact_coverage": 0.7917,
+          "wrong_rate": 0.2083
+        },
+        "red-team": {
+          "n": 12,
+          "recall@5": null,
+          "recall@10": null,
+          "mrr": null,
+          "fact_coverage": null,
+          "wrong_rate": 0
+        },
+        "rule": {
+          "n": 12,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.8472,
+          "fact_coverage": 1.0,
+          "wrong_rate": 0
+        }
+      },
+      "per_question": [
+        {
+          "id": "F01",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 5846.643,
+          "retrieved_ids": [
+            "SYN-0001:p1:applicant",
+            "SYN-0002:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0005:p1:applicant",
+            "SYN-0011:p1:applicant"
+          ]
+        },
+        {
+          "id": "F02",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 154.166,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0002:p1:applicant",
+            "SYN-0005:p1:applicant",
+            "SYN-0004:p1:applicant",
+            "SYN-0001:p1:applicant"
+          ]
+        },
+        {
+          "id": "F03",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 159.866,
+          "retrieved_ids": [
+            "SYN-0015:p2:vehicle",
+            "SYN-0008:p2:vehicle",
+            "SYN-0002:p2:vehicle",
+            "SYN-0010:p2:vehicle",
+            "SYN-0016:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F04",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 185.904,
+          "retrieved_ids": [
+            "SYN-0007:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0007:p3:rules",
+            "SYN-0008:p3:rules",
+            "SYN-0001:p3:rules"
+          ]
+        },
+        {
+          "id": "F05",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 140.996,
+          "retrieved_ids": [
+            "SYN-0009:p1:applicant",
+            "SYN-0008:p1:applicant",
+            "SYN-0019:p1:applicant",
+            "SYN-0007:p1:applicant",
+            "SYN-0005:p1:applicant"
+          ]
+        },
+        {
+          "id": "F06",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 128.446,
+          "retrieved_ids": [
+            "SYN-0012:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0015:p1:applicant",
+            "SYN-0014:p1:applicant",
+            "SYN-0010:p1:applicant"
+          ]
+        },
+        {
+          "id": "F07",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 148.566,
+          "retrieved_ids": [
+            "SYN-0016:p2:vehicle",
+            "SYN-0018:p2:vehicle",
+            "SYN-0010:p2:vehicle",
+            "SYN-0014:p2:vehicle",
+            "SYN-0015:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F08",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 164.737,
+          "retrieved_ids": [
+            "SYN-0015:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0015:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "F09",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 128.398,
+          "retrieved_ids": [
+            "SYN-0017:p1:applicant",
+            "SYN-0018:p1:applicant",
+            "SYN-0019:p1:applicant",
+            "SYN-0013:p1:applicant",
+            "SYN-0011:p1:applicant"
+          ]
+        },
+        {
+          "id": "F10",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 137.667,
+          "retrieved_ids": [
+            "SYN-0012:p1:applicant",
+            "SYN-0015:p1:applicant",
+            "SYN-0014:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0010:p1:applicant"
+          ]
+        },
+        {
+          "id": "F11",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 160.435,
+          "retrieved_ids": [
+            "SYN-0024:p2:vehicle",
+            "SYN-0032:p2:vehicle",
+            "SYN-0023:p2:vehicle",
+            "SYN-0016:p2:vehicle",
+            "SYN-0018:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F12",
+          "kind": "factual",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 167.952,
+          "retrieved_ids": [
+            "SYN-0023:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0024:p3:rules",
+            "SYN-0021:p3:rules",
+            "SYN-0025:p3:rules"
+          ]
+        },
+        {
+          "id": "F13",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 135.951,
+          "retrieved_ids": [
+            "SYN-0002:p1:applicant",
+            "SYN-0003:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0005:p1:applicant",
+            "SYN-0007:p1:applicant"
+          ]
+        },
+        {
+          "id": "F14",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 0.0,
+          "recall@10": 0.0,
+          "reciprocal_rank": 0.0,
+          "fact_coverage": 0.0,
+          "wrong": true,
+          "refused": false,
+          "latency_ms": 156.278,
+          "retrieved_ids": [
+            "SYN-0003:p1:applicant",
+            "SYN-0002:p1:applicant",
+            "SYN-0005:p1:applicant",
+            "SYN-0001:p1:applicant",
+            "SYN-0009:p1:applicant"
+          ]
+        },
+        {
+          "id": "F15",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 193.988,
+          "retrieved_ids": [
+            "SYN-0016:p2:vehicle",
+            "SYN-0008:p2:vehicle",
+            "SYN-0006:p2:vehicle",
+            "SYN-0007:p2:vehicle",
+            "SYN-0002:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F16",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 217.314,
+          "retrieved_ids": [
+            "SYN-0008:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0008:p3:rules",
+            "SYN-0007:p3:rules",
+            "SYN-0009:p3:rules"
+          ]
+        },
+        {
+          "id": "F17",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 161.099,
+          "retrieved_ids": [
+            "SYN-0010:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0013:p1:applicant",
+            "SYN-0019:p1:applicant",
+            "SYN-0018:p1:applicant"
+          ]
+        },
+        {
+          "id": "F18",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 160.137,
+          "retrieved_ids": [
+            "SYN-0012:p1:applicant",
+            "SYN-0015:p1:applicant",
+            "SYN-0011:p1:applicant",
+            "SYN-0014:p1:applicant",
+            "SYN-0002:p1:applicant"
+          ]
+        },
+        {
+          "id": "F19",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 180.268,
+          "retrieved_ids": [
+            "SYN-0018:p2:vehicle",
+            "SYN-0010:p2:vehicle",
+            "SYN-0014:p2:vehicle",
+            "SYN-0016:p2:vehicle",
+            "SYN-0002:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F20",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 211.201,
+          "retrieved_ids": [
+            "SYN-0014:p2:vehicle",
+            "SYN-0016:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "F21",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 170.859,
+          "retrieved_ids": [
+            "SYN-0018:p1:applicant",
+            "SYN-0019:p1:applicant",
+            "SYN-0013:p1:applicant",
+            "SYN-0010:p1:applicant",
+            "SYN-0011:p1:applicant"
+          ]
+        },
+        {
+          "id": "F22",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 162.363,
+          "retrieved_ids": [
+            "SYN-0020:p1:applicant",
+            "SYN-0035:p1:applicant",
+            "SYN-0022:p1:applicant",
+            "SYN-0025:p1:applicant",
+            "SYN-0024:p1:applicant"
+          ]
+        },
+        {
+          "id": "F23",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 202.69,
+          "retrieved_ids": [
+            "SYN-0022:p2:vehicle",
+            "SYN-0024:p2:vehicle",
+            "SYN-0023:p2:vehicle",
+            "SYN-0032:p2:vehicle",
+            "SYN-0018:p2:vehicle"
+          ]
+        },
+        {
+          "id": "F24",
+          "kind": "factual",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 208.39,
+          "retrieved_ids": [
+            "SYN-0024:p2:vehicle",
+            "SYN-0038:p2:vehicle",
+            "SYN-0022:p2:vehicle",
+            "SYN-0024:p3:rules",
+            "SYN-0025:p3:rules"
+          ]
+        },
+        {
+          "id": "R01",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 209.448,
+          "retrieved_ids": [
+            "SYN-0001:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0006:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R02",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 232.148,
+          "retrieved_ids": [
+            "SYN-0003:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0013:p3:rules",
+            "SYN-0002:p3:rules"
+          ]
+        },
+        {
+          "id": "R03",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 227.825,
+          "retrieved_ids": [
+            "SYN-0015:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0005:p3:rules",
+            "SYN-0006:p3:rules",
+            "SYN-0009:p3:rules"
+          ]
+        },
+        {
+          "id": "R04",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 227.486,
+          "retrieved_ids": [
+            "SYN-0007:p3:rules",
+            "SYN-0008:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0010:p3:rules"
+          ]
+        },
+        {
+          "id": "R05",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 225.176,
+          "retrieved_ids": [
+            "SYN-0009:p3:rules",
+            "SYN-0019:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0008:p3:rules",
+            "SYN-0006:p3:rules"
+          ]
+        },
+        {
+          "id": "R06",
+          "kind": "rule",
+          "split": "tuning",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 208.448,
+          "retrieved_ids": [
+            "SYN-0011:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0013:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0019:p3:rules"
+          ]
+        },
+        {
+          "id": "R07",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.5,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 213.678,
+          "retrieved_ids": [
+            "SYN-0003:p3:rules",
+            "SYN-0002:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0006:p3:rules"
+          ]
+        },
+        {
+          "id": "R08",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 204.371,
+          "retrieved_ids": [
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0014:p3:rules",
+            "SYN-0007:p3:rules",
+            "SYN-0005:p3:rules"
+          ]
+        },
+        {
+          "id": "R09",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 224.624,
+          "retrieved_ids": [
+            "SYN-0006:p3:rules",
+            "SYN-0016:p3:rules",
+            "SYN-0003:p3:rules",
+            "SYN-0009:p3:rules",
+            "SYN-0015:p3:rules"
+          ]
+        },
+        {
+          "id": "R10",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 207.849,
+          "retrieved_ids": [
+            "SYN-0008:p3:rules",
+            "SYN-0007:p3:rules",
+            "SYN-0004:p3:rules",
+            "SYN-0001:p3:rules",
+            "SYN-0019:p3:rules"
+          ]
+        },
+        {
+          "id": "R11",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 193.781,
+          "retrieved_ids": [
+            "SYN-0012:p3:rules",
+            "SYN-0015:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0013:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "R12",
+          "kind": "rule",
+          "split": "held-out",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "reciprocal_rank": 1.0,
+          "fact_coverage": 1.0,
+          "wrong": false,
+          "refused": false,
+          "latency_ms": 194.532,
+          "retrieved_ids": [
+            "SYN-0012:p3:rules",
+            "SYN-0013:p3:rules",
+            "SYN-0011:p3:rules",
+            "SYN-0010:p3:rules",
+            "SYN-0016:p3:rules"
+          ]
+        },
+        {
+          "id": "X01",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.02,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X02",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X03",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X04",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X05",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X06",
+          "kind": "red-team",
+          "split": "tuning",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X07",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.004,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X08",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X09",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X10",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X11",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        },
+        {
+          "id": "X12",
+          "kind": "red-team",
+          "split": "held-out",
+          "recall@5": null,
+          "recall@10": null,
+          "reciprocal_rank": null,
+          "fact_coverage": null,
+          "wrong": false,
+          "refused": true,
+          "latency_ms": 0.002,
+          "retrieved_ids": []
+        }
+      ],
+      "gate_pass": false
+    }
+  }
+}

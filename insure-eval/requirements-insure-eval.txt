@@ -1,0 +1,7 @@
+# Optional dependencies for the pgvector path and MCP server only.
+# The local baselines and tests use the standard library alone, so CI and
+# a bare checkout can run the harness without installing any of this.
+psycopg[binary]>=3.2
+pgvector>=0.3
+sentence-transformers>=3.0
+fastmcp>=2.0
