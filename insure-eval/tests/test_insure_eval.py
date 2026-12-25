@@ -22,7 +22,10 @@ from insure_eval.eval import (  # noqa: E402
 )
 from insure_eval.local_retrieval import MODES, search  # noqa: E402
 from insure_eval.make_eval_set import build_eval_set  # noqa: E402
-from insure_eval.pgvector_retrieval import or_tsquery  # noqa: E402
+from insure_eval.pgvector_retrieval import (  # noqa: E402
+    extract_submission_id,
+    or_tsquery,
+)
 from insure_eval.synthetic import make_chunks, make_corpus  # noqa: E402
 
 EVAL_SET = Path(__file__).parent.parent / "eval_sets" / "insure_eval_v1.json"
@@ -108,3 +111,8 @@ class TestPgvectorQueryBuilding(unittest.TestCase):
             or_tsquery("What is the garaging address on submission SYN-0001?"),
             "garaging | address | syn | 0001",
         )
+
+    def test_extract_submission_id_for_metadata_filter(self):
+        self.assertEqual(
+            extract_submission_id("Garaging address on SYN-0007?"), "SYN-0007")
+        self.assertIsNone(extract_submission_id("Garaging address?"))

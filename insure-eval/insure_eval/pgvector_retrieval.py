@@ -130,7 +130,28 @@ def or_tsquery(query: str) -> str:
     return " | ".join(dict.fromkeys(terms)) or "''"
 
 
-def vector_search(conn, query_embedding, top_k: int = 20) -> list[dict]:
+_SUBMISSION_ID = re.compile(r"SYN-\d{4}", re.IGNORECASE)
+
+
+def extract_submission_id(query: str) -> str | None:
+    """Submission id named in the query, upper-cased, or None.
+
+    Production architecture decision, Dec 25 2026, after two unfiltered
+    pgvector runs: a question about a named submission must never
+    retrieve another submission's pages. Structured metadata filter
+    first, semantic and keyword ranking within that submission second.
+    Unfiltered corpus search measured rerank recall@5 0.861 then 0.833,
+    wrong rate 0.104 then 0.125, gate failing both times, because
+    MiniLM embeddings and ts_rank both confuse near-identical templated
+    chunks that differ only by identifier. That confusion is a data
+    isolation bug in a real system, not a ranking detail to tune away.
+    """
+    match = _SUBMISSION_ID.search(query)
+    return match.group(0).upper() if match else None
+
+
+def vector_search(conn, query_embedding, top_k: int = 20,
+                  submission_id: str | None = None) -> list[dict]:
     """pgvector HNSW, cosine distance. Lower distance is closer, so the
     score returned is negative distance to keep higher-is-better."""
     with conn.cursor() as cur:
@@ -139,15 +160,18 @@ def vector_search(conn, query_embedding, top_k: int = 20) -> list[dict]:
             SELECT chunk_id, submission_id, page, section, rule_ids,
                    chunk_text, search_text, -(embedding <=> %s::vector) AS score
             FROM insure_eval.submission_chunks
+            WHERE (%s::text IS NULL OR submission_id = %s)
             ORDER BY embedding <=> %s::vector
             LIMIT %s
             """,
-            (query_embedding, query_embedding, top_k),
+            (query_embedding, submission_id, submission_id,
+             query_embedding, top_k),
         )
         return _rows(cur)
 
 
-def keyword_search(conn, query: str, top_k: int = 20) -> list[dict]:
+def keyword_search(conn, query: str, top_k: int = 20,
+                   submission_id: str | None = None) -> list[dict]:
     """Postgres full-text search, the keyword half of hybrid."""
     with conn.cursor() as cur:
         cur.execute(
@@ -156,10 +180,12 @@ def keyword_search(conn, query: str, top_k: int = 20) -> list[dict]:
                    chunk_text, search_text, ts_rank(fts, to_tsquery('english', %s))
             FROM insure_eval.submission_chunks
             WHERE fts @@ to_tsquery('english', %s)
+              AND (%s::text IS NULL OR submission_id = %s)
             ORDER BY 8 DESC
             LIMIT %s
             """,
-            (or_tsquery(query), or_tsquery(query), top_k),
+            (or_tsquery(query), or_tsquery(query), submission_id,
+             submission_id, top_k),
         )
         return _rows(cur)
 
@@ -177,15 +203,16 @@ def search(query: str, top_k: int = 10, mode: str = "rerank",
     the local baselines, so red-team refusal is comparable across backends."""
     if not _answerable(query):
         return []
+    submission_id = extract_submission_id(query)
     with connect(database_url) as conn:
         if mode == "keyword":
-            return keyword_search(conn, query, top_k)
+            return keyword_search(conn, query, top_k, submission_id)
         query_embedding = embed([query])[0]
         if mode == "vector":
-            return vector_search(conn, query_embedding, top_k)
+            return vector_search(conn, query_embedding, top_k, submission_id)
         fused = reciprocal_rank_fusion(
-            [vector_search(conn, query_embedding, 50),
-             keyword_search(conn, query, 50)]
+            [vector_search(conn, query_embedding, 50, submission_id),
+             keyword_search(conn, query, 50, submission_id)]
         )
     if mode == "hybrid":
         return fused[:top_k]

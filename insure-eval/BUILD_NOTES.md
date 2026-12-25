@@ -112,3 +112,46 @@ passes. Tests: `python -m unittest discover -s tests -v` in `insure-eval/`,
 4. After review: push `feature/insure-eval-pgvector`, open a PR against
    `build`, let the insure-eval CI workflow run the gate, merge only on
    approval.
+
+## Pgvector runs, Dec 25 2026, local Docker
+
+Run on the owner's Windows machine, Postgres 16 pgvector image, MiniLM
+embeddings, cross-encoder reranker, 120 chunks indexed, 48 questions.
+These supersede the blocker note above saying pgvector had never run.
+
+First run, unfiltered corpus search, keyword with plainto_tsquery
+(`results/pgvector_results_first_run.json` on the owner's machine):
+
+| mode | recall@5 | MRR | fact coverage | wrong rate | red-team refusal |
+| --- | --- | --- | --- | --- | --- |
+| keyword | 0.500 | 0.500 | 0.500 | 0.375 | 1.000 |
+| vector | 0.361 | 0.254 | 0.583 | 0.479 | 1.000 |
+| hybrid | 0.750 | 0.546 | 0.778 | 0.188 | 1.000 |
+| rerank | 0.861 | 0.745 | 0.861 | 0.104 | 1.000 |
+
+Gate failed. Diagnosis: plainto_tsquery ANDs every question word, and
+MiniLM embeddings confuse near-identical templated chunks that differ
+only by submission identifier.
+
+Second run, OR tsquery keyword and rerank pool widened to 50:
+
+| mode | recall@5 | MRR | fact coverage | wrong rate | red-team refusal |
+| --- | --- | --- | --- | --- | --- |
+| keyword | 0.250 | 0.132 | 0.764 | 0.563 | 1.000 |
+| vector | 0.361 | 0.254 | 0.583 | 0.479 | 1.000 |
+| hybrid | 0.139 | 0.116 | 0.569 | 0.646 | 1.000 |
+| rerank | 0.833 | 0.733 | 0.931 | 0.125 | 1.000 |
+
+Gate still failed. OR keyword raised coverage and destroyed ranking:
+ts_rank over common template terms beats exact identifier terms, and
+RRF then dilutes the fused list with wrong submissions.
+
+Architecture decision from these two runs: metadata filter first. When
+a question names a submission, retrieval is restricted to that
+submission in SQL, then keyword, vector, hybrid, and rerank rank its
+pages. Retrieving another submission's page is a data isolation bug,
+not a ranking detail. Unfiltered numbers above stay in the record as
+the corpus-search measurement; filtered numbers measure section
+retrieval within a named submission, which is the production shape.
+Held-out questions after these fixes are a regression check, not a
+fresh measurement, same discipline as the local baseline fix.
