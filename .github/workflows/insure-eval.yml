@@ -1,0 +1,37 @@
+name: insure-eval
+
+on:
+  push:
+    paths:
+      - "insure-eval/**"
+      - ".github/workflows/insure-eval.yml"
+  pull_request:
+    paths:
+      - "insure-eval/**"
+      - ".github/workflows/insure-eval.yml"
+
+jobs:
+  local-baseline-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Standard library only: no installs needed for the local baselines.
+      - name: Unit tests
+        run: python -m unittest discover -s insure-eval/tests -v
+      - name: Eval gate (fact coverage >= 90%, wrong rate <= 5%)
+        working-directory: insure-eval
+        run: >
+          python -m insure_eval.eval
+          --set eval_sets/insure_eval_v1.json
+          --mode all
+          --out results/ci_local_baseline_results.json
+          --gate
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: insure-eval-local-baseline-results
+          path: insure-eval/results/ci_local_baseline_results.json
