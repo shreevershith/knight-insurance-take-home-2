@@ -22,6 +22,7 @@ from insure_eval.eval import (  # noqa: E402
 )
 from insure_eval.local_retrieval import MODES, search  # noqa: E402
 from insure_eval.make_eval_set import build_eval_set  # noqa: E402
+from insure_eval.pgvector_retrieval import or_tsquery  # noqa: E402
 from insure_eval.synthetic import make_chunks, make_corpus  # noqa: E402
 
 EVAL_SET = Path(__file__).parent.parent / "eval_sets" / "insure_eval_v1.json"
@@ -97,3 +98,13 @@ class TestRetrievalAndScoring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPgvectorQueryBuilding(unittest.TestCase):
+    def test_or_tsquery_keeps_exact_id_terms(self):
+        # Regression: plainto_tsquery ANDed every question word and
+        # keyword recall@5 was 0.500 on the first pgvector run.
+        self.assertEqual(
+            or_tsquery("What is the garaging address on submission SYN-0001?"),
+            "garaging | address | syn | 0001",
+        )

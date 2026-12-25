@@ -16,6 +16,7 @@ Rule ids are text, matching RuleResult.rule_id in app/db.py.
 from __future__ import annotations
 
 import os
+import re
 
 from .local_retrieval import LocalIndex, reciprocal_rank_fusion
 from .synthetic import make_chunks
@@ -107,6 +108,28 @@ def _rows(cur) -> list[dict]:
     return out
 
 
+_QUERY_STOPWORDS = {
+    "what", "which", "was", "were", "the", "for", "on", "in", "of", "a",
+    "an", "and", "is", "are", "did", "does", "do", "why", "how", "submission",
+    "submitted", "requested", "applied", "fired", "check", "checks",
+}
+
+
+def or_tsquery(query: str) -> str:
+    """Build an OR tsquery from sanitized query terms.
+
+    plainto_tsquery ANDs every term, so a natural question whose words
+    do not all appear in the chunk returns nothing. First pgvector run,
+    Dec 25 2026: keyword recall@5 0.500 with plainto_tsquery. OR terms
+    plus ts_rank is the standard keyword half of hybrid search: chunks
+    matching more terms, including the exact submission id tokens,
+    rank higher instead of being filtered out.
+    """
+    terms = [t for t in re.findall(r"[a-z0-9]+", query.lower())
+             if t not in _QUERY_STOPWORDS]
+    return " | ".join(dict.fromkeys(terms)) or "''"
+
+
 def vector_search(conn, query_embedding, top_k: int = 20) -> list[dict]:
     """pgvector HNSW, cosine distance. Lower distance is closer, so the
     score returned is negative distance to keep higher-is-better."""
@@ -130,13 +153,13 @@ def keyword_search(conn, query: str, top_k: int = 20) -> list[dict]:
         cur.execute(
             """
             SELECT chunk_id, submission_id, page, section, rule_ids,
-                   chunk_text, search_text, ts_rank(fts, plainto_tsquery('english', %s))
+                   chunk_text, search_text, ts_rank(fts, to_tsquery('english', %s))
             FROM insure_eval.submission_chunks
-            WHERE fts @@ plainto_tsquery('english', %s)
+            WHERE fts @@ to_tsquery('english', %s)
             ORDER BY 8 DESC
             LIMIT %s
             """,
-            (query, query, top_k),
+            (or_tsquery(query), or_tsquery(query), top_k),
         )
         return _rows(cur)
 
@@ -161,8 +184,8 @@ def search(query: str, top_k: int = 10, mode: str = "rerank",
         if mode == "vector":
             return vector_search(conn, query_embedding, top_k)
         fused = reciprocal_rank_fusion(
-            [vector_search(conn, query_embedding, 20),
-             keyword_search(conn, query, 20)]
+            [vector_search(conn, query_embedding, 50),
+             keyword_search(conn, query, 50)]
         )
     if mode == "hybrid":
         return fused[:top_k]
@@ -170,9 +193,9 @@ def search(query: str, top_k: int = 10, mode: str = "rerank",
         if not fused:
             return []
         pairs = [(query, c.get("search_text", c["chunk_text"]))
-                 for c in fused[:20]]
+                 for c in fused[:50]]
         scores = reranker().predict(pairs)
-        ranked = sorted(zip(fused[:20], scores),
+        ranked = sorted(zip(fused[:50], scores),
                         key=lambda pair: pair[1], reverse=True)
         return [chunk for chunk, _ in ranked[:top_k]]
     raise ValueError(f"unknown mode {mode!r}")
